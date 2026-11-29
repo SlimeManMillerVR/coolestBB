@@ -48,7 +48,8 @@
     }
 
     #coolestButton,
-    #comingButton {
+    #comingButton,
+    #backButton {
       background: white;
       color: black;
     }
@@ -61,7 +62,14 @@
       display: none;
     }
 
-    /* Arrow controls */
+    #backButton {
+      display: block;
+      margin: 30px auto 0;
+      font-size: 16px;
+      padding: 14px 35px;
+      letter-spacing: 1px;
+    }
+
     #arrowControls {
       display: none;
       position: fixed;
@@ -104,6 +112,15 @@
     }
 
     @media (max-width: 600px) {
+      #teamSelection {
+        gap: 10px;
+      }
+
+      #teamSelection button {
+        padding: 14px 16px;
+        font-size: 14px;
+      }
+
       #arrowControls {
         top: 15px;
         right: 15px;
@@ -116,6 +133,10 @@
         width: 42px;
         height: 42px;
         font-size: 20px;
+      }
+
+      #message {
+        font-size: 26px;
       }
     }
   </style>
@@ -130,7 +151,10 @@
     <button id="comingButton">COMING SOON TEAM</button>
   </div>
 
-  <div id="message"></div>
+  <div id="message">
+    <div id="messageText"></div>
+    <button id="backButton">BACK</button>
+  </div>
 
   <div id="arrowControls">
     <button class="arrow" id="up">↑</button>
@@ -143,30 +167,43 @@
     const button = document.getElementById("continueButton");
     const teamSelection = document.getElementById("teamSelection");
     const message = document.getElementById("message");
+    const messageText = document.getElementById("messageText");
+    const backButton = document.getElementById("backButton");
     const arrowControls = document.getElementById("arrowControls");
 
+    // Show CLICK after 2 seconds
     setTimeout(() => {
       button.classList.add("show");
     }, 2000);
 
+    // CLICK button
     button.addEventListener("click", () => {
       button.style.display = "none";
       teamSelection.style.display = "flex";
     });
 
+    // COOLEST TEAM
     document.getElementById("coolestButton").addEventListener("click", () => {
       teamSelection.style.display = "none";
       message.style.display = "none";
-
       document.body.style.background = "gray";
       arrowControls.style.display = "grid";
     });
 
+    // COMING SOON TEAM
     document.getElementById("comingButton").addEventListener("click", () => {
       teamSelection.style.display = "none";
-      message.textContent = "UNABLE TO CHOSE";
+      messageText.textContent = "UNABLE TO CHOSE";
       message.style.display = "block";
+      backButton.style.display = "block";
     });
+
+    // BACK button
+    backButton.addEventListener("click", () => {
+      message.style.display = "none";
+      teamSelection.style.display = "flex";
+    });
+
   </script>
 
 </body>
