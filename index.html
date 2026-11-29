@@ -81,6 +81,54 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    /* SHOP */
+    #shopArea {
+      display: none;
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 100px;
+      height: 180px;
+      background: #444444;
+      border: 3px solid #222222;
+      color: white;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      font-weight: bold;
+      writing-mode: vertical-rl;
+      z-index: 1;
+    }
+
+    /* Shop window */
+    #shopWindow {
+      display: none;
+      position: fixed;
+      width: 70%;
+      max-width: 600px;
+      height: 65%;
+      max-height: 450px;
+      background: #888888;
+      border: 3px solid #444444;
+      border-radius: 8px;
+      z-index: 10;
+    }
+
+    #shopClose {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      background: #555555;
+      color: white;
+      font-size: 24px;
+      border-radius: 5px;
     }
 
     /* Arrow controls */
@@ -92,6 +140,7 @@
       grid-template-columns: repeat(3, 50px);
       grid-template-rows: repeat(3, 50px);
       gap: 5px;
+      z-index: 5;
     }
 
     .arrow {
@@ -159,6 +208,17 @@
         width: 38px;
         height: 38px;
       }
+
+      #shopArea {
+        width: 65px;
+        height: 140px;
+        font-size: 16px;
+      }
+
+      #shopWindow {
+        width: 85%;
+        height: 65%;
+      }
     }
   </style>
 </head>
@@ -177,7 +237,13 @@
     <button id="backButton">BACK</button>
   </div>
 
+  <div id="shopArea">SHOP</div>
+
   <div id="character"></div>
+
+  <div id="shopWindow">
+    <button id="shopClose">X</button>
+  </div>
 
   <div id="arrowControls">
     <button class="arrow" id="up">↑</button>
@@ -194,11 +260,13 @@
     const backButton = document.getElementById("backButton");
     const arrowControls = document.getElementById("arrowControls");
     const character = document.getElementById("character");
+    const shopArea = document.getElementById("shopArea");
+    const shopWindow = document.getElementById("shopWindow");
+    const shopClose = document.getElementById("shopClose");
 
     let x = window.innerWidth / 2;
     let y = window.innerHeight / 2;
     const speed = 20;
-    const characterSize = 49;
 
     setTimeout(() => {
       button.classList.add("show");
@@ -220,6 +288,7 @@
       y = window.innerHeight / 2;
 
       character.style.display = "block";
+      shopArea.style.display = "flex";
       arrowControls.style.display = "grid";
 
       updateCharacter();
@@ -248,11 +317,30 @@
 
       character.style.left = x + "px";
       character.style.top = y + "px";
+
+      checkShop();
+    }
+
+    // Check if character reaches SHOP
+    function checkShop() {
+      const characterRect = character.getBoundingClientRect();
+      const shopRect = shopArea.getBoundingClientRect();
+
+      const touching =
+        characterRect.right >= shopRect.left &&
+        characterRect.left <= shopRect.right &&
+        characterRect.bottom >= shopRect.top &&
+        characterRect.top <= shopRect.bottom;
+
+      if (touching && shopArea.style.display !== "none") {
+        shopWindow.style.display = "block";
+      }
     }
 
     // Move character
     function move(direction) {
       if (character.style.display !== "block") return;
+      if (shopWindow.style.display === "block") return;
 
       if (direction === "up") y -= speed;
       if (direction === "down") y += speed;
@@ -262,13 +350,13 @@
       updateCharacter();
     }
 
-    // On-screen arrow buttons
+    // Arrow buttons
     document.getElementById("up").addEventListener("click", () => move("up"));
     document.getElementById("down").addEventListener("click", () => move("down"));
     document.getElementById("left").addEventListener("click", () => move("left"));
     document.getElementById("right").addEventListener("click", () => move("right"));
 
-    // Keyboard arrow buttons
+    // Keyboard controls
     document.addEventListener("keydown", (event) => {
       const keys = {
         ArrowUp: "up",
@@ -283,8 +371,15 @@
       }
     });
 
-    // Keep character inside screen after resizing
-    window.addEventListener("resize", updateCharacter);
+    // Close SHOP
+    shopClose.addEventListener("click", () => {
+      shopWindow.style.display = "none";
+    });
+
+    // Resize
+    window.addEventListener("resize", () => {
+      updateCharacter();
+    });
 
   </script>
 
