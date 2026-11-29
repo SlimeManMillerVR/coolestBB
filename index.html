@@ -11,11 +11,11 @@
       margin: 0;
       background: black;
       height: 100vh;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-family: Arial, sans-serif;
-      overflow: hidden;
       transition: background 0.5s ease;
     }
 
@@ -67,9 +67,23 @@
       margin: 30px auto 0;
       font-size: 16px;
       padding: 14px 35px;
-      letter-spacing: 1px;
     }
 
+    /* Character */
+    #character {
+      display: none;
+      position: fixed;
+      width: 45px;
+      height: 45px;
+      background: #555555;
+      border: 2px solid #333333;
+      border-radius: 3px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Arrow controls */
     #arrowControls {
       display: none;
       position: fixed;
@@ -89,6 +103,8 @@
       width: 50px;
       height: 50px;
       cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
     }
 
     #up {
@@ -138,6 +154,11 @@
       #message {
         font-size: 26px;
       }
+
+      #character {
+        width: 38px;
+        height: 38px;
+      }
     }
   </style>
 </head>
@@ -156,6 +177,8 @@
     <button id="backButton">BACK</button>
   </div>
 
+  <div id="character"></div>
+
   <div id="arrowControls">
     <button class="arrow" id="up">↑</button>
     <button class="arrow" id="left">←</button>
@@ -170,13 +193,17 @@
     const messageText = document.getElementById("messageText");
     const backButton = document.getElementById("backButton");
     const arrowControls = document.getElementById("arrowControls");
+    const character = document.getElementById("character");
 
-    // Show CLICK after 2 seconds
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+    const speed = 20;
+    const characterSize = 49;
+
     setTimeout(() => {
       button.classList.add("show");
     }, 2000);
 
-    // CLICK button
     button.addEventListener("click", () => {
       button.style.display = "none";
       teamSelection.style.display = "flex";
@@ -186,8 +213,16 @@
     document.getElementById("coolestButton").addEventListener("click", () => {
       teamSelection.style.display = "none";
       message.style.display = "none";
+
       document.body.style.background = "gray";
+
+      x = window.innerWidth / 2;
+      y = window.innerHeight / 2;
+
+      character.style.display = "block";
       arrowControls.style.display = "grid";
+
+      updateCharacter();
     });
 
     // COMING SOON TEAM
@@ -198,11 +233,58 @@
       backButton.style.display = "block";
     });
 
-    // BACK button
+    // BACK
     backButton.addEventListener("click", () => {
       message.style.display = "none";
       teamSelection.style.display = "flex";
     });
+
+    // Update character position
+    function updateCharacter() {
+      const size = character.offsetWidth;
+
+      x = Math.max(size / 2, Math.min(window.innerWidth - size / 2, x));
+      y = Math.max(size / 2, Math.min(window.innerHeight - size / 2, y));
+
+      character.style.left = x + "px";
+      character.style.top = y + "px";
+    }
+
+    // Move character
+    function move(direction) {
+      if (character.style.display !== "block") return;
+
+      if (direction === "up") y -= speed;
+      if (direction === "down") y += speed;
+      if (direction === "left") x -= speed;
+      if (direction === "right") x += speed;
+
+      updateCharacter();
+    }
+
+    // On-screen arrow buttons
+    document.getElementById("up").addEventListener("click", () => move("up"));
+    document.getElementById("down").addEventListener("click", () => move("down"));
+    document.getElementById("left").addEventListener("click", () => move("left"));
+    document.getElementById("right").addEventListener("click", () => move("right"));
+
+    // Keyboard arrow buttons
+    document.addEventListener("keydown", (event) => {
+      const keys = {
+        ArrowUp: "up",
+        ArrowDown: "down",
+        ArrowLeft: "left",
+        ArrowRight: "right"
+      };
+
+      if (keys[event.key]) {
+        event.preventDefault();
+        move(keys[event.key]);
+      }
+    });
+
+    // Keep character inside screen after resizing
+    window.addEventListener("resize", updateCharacter);
 
   </script>
 
