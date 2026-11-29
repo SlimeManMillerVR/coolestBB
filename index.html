@@ -2,422 +2,438 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>To Be Continued</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game</title>
 
-  <style>
-    body {
-      margin: 0;
-      background: black;
-      height: 100vh;
-      font-family: Arial, sans-serif;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-    button {
-      border: none;
-      padding: 18px 40px;
-      font-size: 20px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
+body {
+    margin: 0;
+    background: black;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow: hidden;
+    transition: background 0.3s;
+}
 
-    /* START SCREEN */
-    #startScreen {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-    }
+/* START SCREEN */
 
-    #startButton {
-      background: #00cc44;
-      color: black;
-      opacity: 0;
-      transition: opacity 2s ease;
-      pointer-events: none;
-    }
+#startScreen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
 
-    #startButton.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
+#startButton,
+#updateLog {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s;
+}
 
-    #updateLog {
-      color: white;
-      font-size: 15px;
-      letter-spacing: 2px;
-      cursor: default;
-      user-select: none;
-    }
+#startButton.show,
+#updateLog.show {
+    opacity: 1;
+    pointer-events: auto;
+}
 
-    /* TEAM SELECTION */
-    #teamSelection {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-    }
+#startButton {
+    background: #00cc44;
+    color: white;
+    border: none;
+    padding: 18px 55px;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-    #teamButtons {
-      display: flex;
-      flex-direction: row;
-      gap: 20px;
-      align-items: center;
-    }
+#updateLog {
+    background: white;
+    color: black;
+    border: none;
+    padding: 12px 30px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-    #coolestButton,
-    #comingButton,
-    #backButton {
-      background: white;
-      color: black;
-    }
+/* TEAM SELECTION */
 
-    #backButton {
-      font-size: 16px;
-      padding: 14px 35px;
-    }
+#teamSelection {
+    display: none;
+    position: fixed;
+    inset: 0;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 25px;
+}
 
-    #message {
-      color: white;
-      font-size: 36px;
-      letter-spacing: 4px;
-      text-align: center;
-      display: none;
-    }
+#teamButtons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
 
-    /* CHARACTER */
-    #character {
-      display: none;
-      position: fixed;
-      width: 45px;
-      height: 45px;
-      background: #555555;
-      border: 2px solid #333333;
-      border-radius: 3px;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 2;
-    }
+.teamButton {
+    background: white;
+    color: black;
+    border: none;
+    padding: 18px 25px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-    /* SHOP */
+#backButton,
+#messageBackButton {
+    background: white;
+    color: black;
+    border: none;
+    padding: 12px 30px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* MESSAGE SCREEN */
+
+#message {
+    display: none;
+    position: fixed;
+    inset: 0;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 25px;
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+/* GAME SCREEN */
+
+#character {
+    display: none;
+    position: fixed;
+    width: 45px;
+    height: 45px;
+    background: #888;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+#shopArea {
+    display: none;
+    position: fixed;
+    right: 0;
+    top: 25%;
+    width: 100px;
+    height: 50%;
+    background: #777;
+    border: 3px solid #555;
+    justify-content: center;
+    align-items: center;
+}
+
+#shopArea span {
+    writing-mode: vertical-rl;
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+}
+
+/* SHOP WINDOW */
+
+#shopWindow {
+    display: none;
+    position: fixed;
+    width: 320px;
+    height: 220px;
+    max-width: 85vw;
+    max-height: 70vh;
+    background: #999;
+    border: 3px solid #555;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+}
+
+#shopClose {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: #666;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* ARROW CONTROLS */
+
+#arrowControls {
+    display: none;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 130px;
+    height: 130px;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 5px;
+}
+
+.arrow {
+    background: #555;
+    color: white;
+    border: 2px solid #333;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+#up { grid-column: 2; grid-row: 1; }
+#left { grid-column: 1; grid-row: 2; }
+#right { grid-column: 3; grid-row: 2; }
+#down { grid-column: 2; grid-row: 3; }
+
+@media (max-width: 600px) {
     #shopArea {
-      display: none;
-      position: fixed;
-      right: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 100px;
-      height: 180px;
-      background: #444444;
-      border: 3px solid #222222;
-      color: white;
-      justify-content: center;
-      align-items: center;
-      font-size: 20px;
-      font-weight: bold;
-      writing-mode: vertical-rl;
-      z-index: 1;
-    }
-
-    /* SHOP WINDOW */
-    #shopWindow {
-      display: none;
-      position: fixed;
-      width: 70%;
-      max-width: 600px;
-      height: 65%;
-      max-height: 450px;
-      background: #888888;
-      border: 3px solid #444444;
-      border-radius: 8px;
-      z-index: 10;
-    }
-
-    #shopClose {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 38px;
-      height: 38px;
-      padding: 0;
-      background: #555555;
-      color: white;
-      font-size: 24px;
-      border-radius: 5px;
-    }
-
-    /* ARROW CONTROLS */
-    #arrowControls {
-      display: none;
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      grid-template-columns: repeat(3, 50px);
-      grid-template-rows: repeat(3, 50px);
-      gap: 5px;
-      z-index: 5;
-    }
-
-    .arrow {
-      background: white;
-      color: black;
-      border-radius: 8px;
-      font-size: 24px;
-      padding: 0;
-      width: 50px;
-      height: 50px;
-      cursor: pointer;
-      touch-action: manipulation;
-      user-select: none;
-    }
-
-    #up {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    #left {
-      grid-column: 1;
-      grid-row: 2;
-    }
-
-    #right {
-      grid-column: 3;
-      grid-row: 2;
-    }
-
-    #down {
-      grid-column: 2;
-      grid-row: 3;
-    }
-
-    @media (max-width: 600px) {
-      #teamButtons {
-        gap: 10px;
-      }
-
-      #teamButtons button {
-        padding: 14px 16px;
-        font-size: 14px;
-      }
-
-      #arrowControls {
-        top: 15px;
-        right: 15px;
-        grid-template-columns: repeat(3, 42px);
-        grid-template-rows: repeat(3, 42px);
-        gap: 4px;
-      }
-
-      .arrow {
-        width: 42px;
-        height: 42px;
-        font-size: 20px;
-      }
-
-      #message {
-        font-size: 26px;
-      }
-
-      #character {
-        width: 38px;
-        height: 38px;
-      }
-
-      #shopArea {
         width: 65px;
-        height: 140px;
-        font-size: 16px;
-      }
-
-      #shopWindow {
-        width: 85%;
-        height: 65%;
-      }
     }
-  </style>
+
+    #arrowControls {
+        width: 110px;
+        height: 110px;
+        top: 12px;
+        right: 12px;
+    }
+
+    .teamButton {
+        padding: 15px;
+        font-size: 13px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-  <!-- START SCREEN -->
-  <div id="startScreen">
+<!-- START SCREEN -->
+
+<div id="startScreen">
     <button id="startButton">START</button>
-    <div id="updateLog">UPDATE LOG</div>
-  </div>
+    <button id="updateLog">UPDATE LOG</button>
+</div>
 
-  <!-- TEAM SELECTION -->
-  <div id="teamSelection">
+<!-- TEAM SELECTION -->
+
+<div id="teamSelection">
     <div id="teamButtons">
-      <button id="coolestButton">COOLEST TEAM</button>
-      <button id="comingButton">COMING SOON TEAM</button>
+        <button class="teamButton" id="coolestButton">COOLEST TEAM</button>
+        <button class="teamButton" id="comingButton">COMING SOON TEAM</button>
     </div>
+
     <button id="backButton">BACK</button>
-  </div>
+</div>
 
-  <!-- MESSAGE -->
-  <div id="message">
-    <div id="messageText"></div>
+<!-- COMING SOON MESSAGE -->
+
+<div id="message">
+    <div id="messageText">UNABLE TO CHOSE</div>
     <button id="messageBackButton">BACK</button>
-  </div>
+</div>
 
-  <!-- SHOP -->
-  <div id="shopArea">SHOP</div>
+<!-- GAME CHARACTER -->
 
-  <!-- CHARACTER -->
-  <div id="character"></div>
+<div id="character"></div>
 
-  <!-- SHOP WINDOW -->
-  <div id="shopWindow">
+<!-- SHOP AREA -->
+
+<div id="shopArea">
+    <span>SHOP</span>
+</div>
+
+<!-- SHOP WINDOW -->
+
+<div id="shopWindow">
     <button id="shopClose">X</button>
-  </div>
+</div>
 
-  <!-- ARROWS -->
-  <div id="arrowControls">
+<!-- ARROW CONTROLS -->
+
+<div id="arrowControls">
     <button class="arrow" id="up">↑</button>
     <button class="arrow" id="left">←</button>
     <button class="arrow" id="right">→</button>
     <button class="arrow" id="down">↓</button>
-  </div>
+</div>
 
-  <script>
-    const startScreen = document.getElementById("startScreen");
-    const startButton = document.getElementById("startButton");
-    const teamSelection = document.getElementById("teamSelection");
-    const message = document.getElementById("message");
-    const messageText = document.getElementById("messageText");
-    const character = document.getElementById("character");
-    const shopArea = document.getElementById("shopArea");
-    const shopWindow = document.getElementById("shopWindow");
-    const arrowControls = document.getElementById("arrowControls");
+<script>
+const startScreen = document.getElementById("startScreen");
+const startButton = document.getElementById("startButton");
+const updateLog = document.getElementById("updateLog");
 
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-    const speed = 20;
+const teamSelection = document.getElementById("teamSelection");
+const coolestButton = document.getElementById("coolestButton");
+const comingButton = document.getElementById("comingButton");
+const backButton = document.getElementById("backButton");
 
-    // Show START after 2 seconds
-    setTimeout(() => {
-      startButton.classList.add("show");
-    }, 2000);
+const message = document.getElementById("message");
+const messageBackButton = document.getElementById("messageBackButton");
 
-    // START
-    startButton.addEventListener("click", () => {
-      startScreen.style.display = "none";
-      teamSelection.style.display = "flex";
-    });
+const character = document.getElementById("character");
+const shopArea = document.getElementById("shopArea");
+const shopWindow = document.getElementById("shopWindow");
+const shopClose = document.getElementById("shopClose");
+const arrowControls = document.getElementById("arrowControls");
 
-    // TEAM SELECTION BACK
-    document.getElementById("backButton").addEventListener("click", () => {
-      teamSelection.style.display = "none";
-      startScreen.style.display = "flex";
-    });
+/* BUTTONS APPEAR AFTER 2 SECONDS */
 
-    // COOLEST TEAM
-    document.getElementById("coolestButton").addEventListener("click", () => {
-      teamSelection.style.display = "none";
-      document.body.style.background = "gray";
+setTimeout(() => {
+    startButton.classList.add("show");
+    updateLog.classList.add("show");
+}, 2000);
 
-      x = window.innerWidth / 2;
-      y = window.innerHeight / 2;
+/* START */
 
-      character.style.display = "block";
-      shopArea.style.display = "flex";
-      arrowControls.style.display = "grid";
+startButton.addEventListener("click", () => {
+    startScreen.style.display = "none";
+    teamSelection.style.display = "flex";
+});
 
-      updateCharacter();
-    });
+/* BACK TO START */
 
-    // COMING SOON TEAM
-    document.getElementById("comingButton").addEventListener("click", () => {
-      teamSelection.style.display = "none";
-      messageText.textContent = "UNABLE TO CHOSE";
-      message.style.display = "block";
-    });
+backButton.addEventListener("click", () => {
+    teamSelection.style.display = "none";
+    startScreen.style.display = "flex";
+});
 
-    // MESSAGE BACK
-    document.getElementById("messageBackButton").addEventListener("click", () => {
-      message.style.display = "none";
-      teamSelection.style.display = "flex";
-    });
+/* COMING SOON TEAM */
 
-    // UPDATE CHARACTER POSITION
-    function updateCharacter() {
-      const size = character.offsetWidth;
+comingButton.addEventListener("click", () => {
+    teamSelection.style.display = "none";
+    message.style.display = "flex";
+});
 
-      x = Math.max(size / 2, Math.min(window.innerWidth - size / 2, x));
-      y = Math.max(size / 2, Math.min(window.innerHeight - size / 2, y));
+/* BACK TO TEAM SELECTION */
 
-      character.style.left = x + "px";
-      character.style.top = y + "px";
+messageBackButton.addEventListener("click", () => {
+    message.style.display = "none";
+    teamSelection.style.display = "flex";
+});
 
-      checkShop();
-    }
+/* GAME */
 
-    // SHOP COLLISION
-    function checkShop() {
-      const characterRect = character.getBoundingClientRect();
-      const shopRect = shopArea.getBoundingClientRect();
+let x = window.innerWidth / 2;
+let y = window.innerHeight / 2;
+const speed = 10;
 
-      const touching =
-        characterRect.right >= shopRect.left &&
-        characterRect.left <= shopRect.right &&
-        characterRect.bottom >= shopRect.top &&
-        characterRect.top <= shopRect.bottom;
+let shopOpen = false;
+let shopTriggered = false;
 
-      if (touching && shopArea.style.display !== "none") {
+function updateCharacter() {
+    character.style.left = x + "px";
+    character.style.top = y + "px";
+
+    checkShopCollision();
+}
+
+function checkShopCollision() {
+    const charRect = character.getBoundingClientRect();
+    const shopRect = shopArea.getBoundingClientRect();
+
+    const touching =
+        charRect.right > shopRect.left &&
+        charRect.left < shopRect.right &&
+        charRect.bottom > shopRect.top &&
+        charRect.top < shopRect.bottom;
+
+    if (touching && !shopOpen && !shopTriggered) {
+        shopOpen = true;
+        shopTriggered = true;
         shopWindow.style.display = "block";
-      }
     }
 
-    // MOVEMENT
-    function move(direction) {
-      if (character.style.display !== "block") return;
-      if (shopWindow.style.display === "block") return;
-
-      if (direction === "up") y -= speed;
-      if (direction === "down") y += speed;
-      if (direction === "left") x -= speed;
-      if (direction === "right") x += speed;
-
-      updateCharacter();
+    if (!touching) {
+        shopTriggered = false;
     }
+}
 
-    // ARROW BUTTONS
-    document.getElementById("up").addEventListener("click", () => move("up"));
-    document.getElementById("down").addEventListener("click", () => move("down"));
-    document.getElementById("left").addEventListener("click", () => move("left"));
-    document.getElementById("right").addEventListener("click", () => move("right"));
+/* OPEN COOLEST TEAM */
 
-    // KEYBOARD
-    document.addEventListener("keydown", (event) => {
-      const keys = {
-        ArrowUp: "up",
-        ArrowDown: "down",
-        ArrowLeft: "left",
-        ArrowRight: "right"
-      };
+coolestButton.addEventListener("click", () => {
+    teamSelection.style.display = "none";
+    document.body.style.background = "#999";
 
-      if (keys[event.key]) {
-        event.preventDefault();
-        move(keys[event.key]);
-      }
-    });
+    character.style.display = "block";
+    shopArea.style.display = "flex";
+    arrowControls.style.display = "grid";
 
-    // CLOSE SHOP
-    document.getElementById("shopClose").addEventListener("click", () => {
-      shopWindow.style.display = "none";
-    });
+    x = window.innerWidth / 2;
+    y = window.innerHeight / 2;
 
-    // RESIZE
-    window.addEventListener("resize", updateCharacter);
+    updateCharacter();
+});
 
-  </script>
+/* MOVEMENT */
+
+function moveCharacter(dx, dy) {
+    if (shopOpen) return;
+
+    const half = 22.5;
+
+    x += dx * speed;
+    y += dy * speed;
+
+    x = Math.max(half, Math.min(window.innerWidth - half, x));
+    y = Math.max(half, Math.min(window.innerHeight - half, y));
+
+    updateCharacter();
+}
+
+/* KEYBOARD CONTROLS */
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") moveCharacter(0, -1);
+    if (event.key === "ArrowDown") moveCharacter(0, 1);
+    if (event.key === "ArrowLeft") moveCharacter(-1, 0);
+    if (event.key === "ArrowRight") moveCharacter(1, 0);
+});
+
+/* ON-SCREEN CONTROLS */
+
+document.getElementById("up").addEventListener("click", () => moveCharacter(0, -1));
+document.getElementById("down").addEventListener("click", () => moveCharacter(0, 1));
+document.getElementById("left").addEventListener("click", () => moveCharacter(-1, 0));
+document.getElementById("right").addEventListener("click", () => moveCharacter(1, 0));
+
+/* CLOSE SHOP */
+
+shopClose.addEventListener("click", () => {
+    shopWindow.style.display = "none";
+    shopOpen = false;
+});
+
+/* RESIZE */
+
+window.addEventListener("resize", () => {
+    x = Math.min(x, window.innerWidth - 22.5);
+    y = Math.min(y, window.innerHeight - 22.5);
+    updateCharacter();
+});
+</script>
 
 </body>
 </html>
