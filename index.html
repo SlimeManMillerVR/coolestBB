@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>To Be Continued</title>
+
   <style>
     body {
       margin: 0;
@@ -17,14 +18,17 @@
       overflow: hidden;
     }
 
-    #continueButton {
-      background: #00cc44;
-      color: black;
+    button {
       border: none;
       padding: 18px 40px;
       font-size: 20px;
       border-radius: 8px;
       cursor: pointer;
+    }
+
+    #continueButton {
+      background: #00cc44;
+      color: black;
       opacity: 0;
       transition: opacity 2s ease;
       pointer-events: none;
@@ -35,21 +39,47 @@
       pointer-events: auto;
     }
 
+    #teamSelection {
+      display: none;
+      gap: 20px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #coolestButton {
+      background: #00cc44;
+      color: black;
+    }
+
+    #comingButton {
+      background: white;
+      color: black;
+    }
+
     #message {
       color: white;
       font-size: 36px;
-      display: none;
       letter-spacing: 4px;
+      text-align: center;
+      display: none;
     }
   </style>
 </head>
+
 <body>
 
   <button id="continueButton">CLICK</button>
-  <div id="message">TO BE CONTINUED</div>
+
+  <div id="teamSelection">
+    <button id="coolestButton">COOLEST TEAM</button>
+    <button id="comingButton">COMING SOON TEAM</button>
+  </div>
+
+  <div id="message"></div>
 
   <script>
     const button = document.getElementById("continueButton");
+    const teamSelection = document.getElementById("teamSelection");
     const message = document.getElementById("message");
 
     setTimeout(() => {
@@ -58,6 +88,18 @@
 
     button.addEventListener("click", () => {
       button.style.display = "none";
+      teamSelection.style.display = "flex";
+    });
+
+    document.getElementById("coolestButton").addEventListener("click", () => {
+      teamSelection.style.display = "none";
+      message.textContent = "TO BE CONTINUED";
+      message.style.display = "block";
+    });
+
+    document.getElementById("comingButton").addEventListener("click", () => {
+      teamSelection.style.display = "none";
+      message.textContent = "UNABLE TO CHOSE";
       message.style.display = "block";
     });
   </script>
