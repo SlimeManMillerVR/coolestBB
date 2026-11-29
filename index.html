@@ -16,7 +16,6 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      transition: background 0.5s ease;
     }
 
     button {
@@ -27,7 +26,15 @@
       cursor: pointer;
     }
 
-    #continueButton {
+    /* START SCREEN */
+    #startScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    #startButton {
       background: #00cc44;
       color: black;
       opacity: 0;
@@ -35,15 +42,31 @@
       pointer-events: none;
     }
 
-    #continueButton.show {
+    #startButton.show {
       opacity: 1;
       pointer-events: auto;
     }
 
+    #updateLog {
+      color: white;
+      font-size: 15px;
+      letter-spacing: 2px;
+      cursor: default;
+      user-select: none;
+    }
+
+    /* TEAM SELECTION */
     #teamSelection {
       display: none;
-      gap: 20px;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    #teamButtons {
+      display: flex;
       flex-direction: row;
+      gap: 20px;
       align-items: center;
     }
 
@@ -54,6 +77,11 @@
       color: black;
     }
 
+    #backButton {
+      font-size: 16px;
+      padding: 14px 35px;
+    }
+
     #message {
       color: white;
       font-size: 36px;
@@ -62,14 +90,7 @@
       display: none;
     }
 
-    #backButton {
-      display: block;
-      margin: 30px auto 0;
-      font-size: 16px;
-      padding: 14px 35px;
-    }
-
-    /* Character */
+    /* CHARACTER */
     #character {
       display: none;
       position: fixed;
@@ -104,7 +125,7 @@
       z-index: 1;
     }
 
-    /* Shop window */
+    /* SHOP WINDOW */
     #shopWindow {
       display: none;
       position: fixed;
@@ -131,7 +152,7 @@
       border-radius: 5px;
     }
 
-    /* Arrow controls */
+    /* ARROW CONTROLS */
     #arrowControls {
       display: none;
       position: fixed;
@@ -177,11 +198,11 @@
     }
 
     @media (max-width: 600px) {
-      #teamSelection {
+      #teamButtons {
         gap: 10px;
       }
 
-      #teamSelection button {
+      #teamButtons button {
         padding: 14px 16px;
         font-size: 14px;
       }
@@ -225,26 +246,39 @@
 
 <body>
 
-  <button id="continueButton">CLICK</button>
-
-  <div id="teamSelection">
-    <button id="coolestButton">COOLEST TEAM</button>
-    <button id="comingButton">COMING SOON TEAM</button>
+  <!-- START SCREEN -->
+  <div id="startScreen">
+    <button id="startButton">START</button>
+    <div id="updateLog">UPDATE LOG</div>
   </div>
 
-  <div id="message">
-    <div id="messageText"></div>
+  <!-- TEAM SELECTION -->
+  <div id="teamSelection">
+    <div id="teamButtons">
+      <button id="coolestButton">COOLEST TEAM</button>
+      <button id="comingButton">COMING SOON TEAM</button>
+    </div>
     <button id="backButton">BACK</button>
   </div>
 
+  <!-- MESSAGE -->
+  <div id="message">
+    <div id="messageText"></div>
+    <button id="messageBackButton">BACK</button>
+  </div>
+
+  <!-- SHOP -->
   <div id="shopArea">SHOP</div>
 
+  <!-- CHARACTER -->
   <div id="character"></div>
 
+  <!-- SHOP WINDOW -->
   <div id="shopWindow">
     <button id="shopClose">X</button>
   </div>
 
+  <!-- ARROWS -->
   <div id="arrowControls">
     <button class="arrow" id="up">↑</button>
     <button class="arrow" id="left">←</button>
@@ -253,35 +287,40 @@
   </div>
 
   <script>
-    const button = document.getElementById("continueButton");
+    const startScreen = document.getElementById("startScreen");
+    const startButton = document.getElementById("startButton");
     const teamSelection = document.getElementById("teamSelection");
     const message = document.getElementById("message");
     const messageText = document.getElementById("messageText");
-    const backButton = document.getElementById("backButton");
-    const arrowControls = document.getElementById("arrowControls");
     const character = document.getElementById("character");
     const shopArea = document.getElementById("shopArea");
     const shopWindow = document.getElementById("shopWindow");
-    const shopClose = document.getElementById("shopClose");
+    const arrowControls = document.getElementById("arrowControls");
 
     let x = window.innerWidth / 2;
     let y = window.innerHeight / 2;
     const speed = 20;
 
+    // Show START after 2 seconds
     setTimeout(() => {
-      button.classList.add("show");
+      startButton.classList.add("show");
     }, 2000);
 
-    button.addEventListener("click", () => {
-      button.style.display = "none";
+    // START
+    startButton.addEventListener("click", () => {
+      startScreen.style.display = "none";
       teamSelection.style.display = "flex";
+    });
+
+    // TEAM SELECTION BACK
+    document.getElementById("backButton").addEventListener("click", () => {
+      teamSelection.style.display = "none";
+      startScreen.style.display = "flex";
     });
 
     // COOLEST TEAM
     document.getElementById("coolestButton").addEventListener("click", () => {
       teamSelection.style.display = "none";
-      message.style.display = "none";
-
       document.body.style.background = "gray";
 
       x = window.innerWidth / 2;
@@ -299,16 +338,15 @@
       teamSelection.style.display = "none";
       messageText.textContent = "UNABLE TO CHOSE";
       message.style.display = "block";
-      backButton.style.display = "block";
     });
 
-    // BACK
-    backButton.addEventListener("click", () => {
+    // MESSAGE BACK
+    document.getElementById("messageBackButton").addEventListener("click", () => {
       message.style.display = "none";
       teamSelection.style.display = "flex";
     });
 
-    // Update character position
+    // UPDATE CHARACTER POSITION
     function updateCharacter() {
       const size = character.offsetWidth;
 
@@ -321,7 +359,7 @@
       checkShop();
     }
 
-    // Check if character reaches SHOP
+    // SHOP COLLISION
     function checkShop() {
       const characterRect = character.getBoundingClientRect();
       const shopRect = shopArea.getBoundingClientRect();
@@ -337,7 +375,7 @@
       }
     }
 
-    // Move character
+    // MOVEMENT
     function move(direction) {
       if (character.style.display !== "block") return;
       if (shopWindow.style.display === "block") return;
@@ -350,13 +388,13 @@
       updateCharacter();
     }
 
-    // Arrow buttons
+    // ARROW BUTTONS
     document.getElementById("up").addEventListener("click", () => move("up"));
     document.getElementById("down").addEventListener("click", () => move("down"));
     document.getElementById("left").addEventListener("click", () => move("left"));
     document.getElementById("right").addEventListener("click", () => move("right"));
 
-    // Keyboard controls
+    // KEYBOARD
     document.addEventListener("keydown", (event) => {
       const keys = {
         ArrowUp: "up",
@@ -371,15 +409,13 @@
       }
     });
 
-    // Close SHOP
-    shopClose.addEventListener("click", () => {
+    // CLOSE SHOP
+    document.getElementById("shopClose").addEventListener("click", () => {
       shopWindow.style.display = "none";
     });
 
-    // Resize
-    window.addEventListener("resize", () => {
-      updateCharacter();
-    });
+    // RESIZE
+    window.addEventListener("resize", updateCharacter);
 
   </script>
 
