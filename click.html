@@ -4,545 +4,932 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CLICK - Roblox Style</title>
+<title>CITY SMASH</title>
+
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9eb6c5;font-family:Arial,Helvetica,sans-serif}
-#game{position:fixed;inset:0}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;pointer-events:none;color:white}
-#title{position:absolute;top:16px;left:18px;font-size:clamp(17px,3vw,25px);font-weight:900;letter-spacing:2px;text-shadow:0 2px 5px #333}
-#hint{position:absolute;left:18px;bottom:18px;padding:10px 13px;border-radius:8px;background:#1119;font-size:12px;line-height:1.5}
-#actions{position:absolute;right:clamp(10px,3vw,28px);top:clamp(12px,3vw,25px);display:flex;flex-direction:column;gap:10px;align-items:stretch;width:clamp(112px,19vw,160px);pointer-events:auto}
-.action{border:2px solid #fff;color:#222;background:#f5f5f5;border-radius:10px;padding:clamp(11px,2.2vw,16px) 8px;font-size:clamp(13px,2vw,17px);font-weight:900;letter-spacing:1px;box-shadow:0 5px 0 #777;cursor:pointer;touch-action:manipulation}
-.action:active{transform:translateY(4px);box-shadow:0 1px 0 #777}
-#ability{background:#e52c35;color:white;border-color:#ffb5b8;box-shadow:0 5px 0 #8c1019}
-#ability:active{box-shadow:0 1px 0 #8c1019}
-#status{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:20px;background:#1119;font-size:12px;font-weight:bold;white-space:nowrap;text-align:center}
-#mobileMove{position:absolute;left:18px;bottom:92px;display:none;gap:6px;pointer-events:auto}
-.move{width:43px;height:43px;border:1px solid #fff8;border-radius:9px;background:#2229;color:white;font-size:20px;font-weight:bold;touch-action:none}
-@media(max-width:650px){
-#hint{font-size:10px;max-width:185px}
-#status{top:auto;bottom:18px;left:auto;right:12px;transform:none;max-width:48%;white-space:normal}
-#mobileMove{display:grid;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px)}
-#mobileMove .up{grid-column:2;grid-row:1}
-#mobileMove .left{grid-column:1;grid-row:2}
-#mobileMove .down{grid-column:2;grid-row:2}
-#mobileMove .right{grid-column:3;grid-row:2}
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #9eb6c5;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+#hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    color: white;
+}
+
+#title {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    font-size: clamp(17px, 3vw, 25px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 5px #333;
+}
+
+#actions {
+    position: absolute;
+    right: 15px;
+    top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: clamp(105px, 17vw, 155px);
+    pointer-events: auto;
+}
+
+.action {
+    border: 2px solid white;
+    color: #222;
+    background: #f5f5f5;
+    border-radius: 10px;
+    padding: 15px 8px;
+    font-size: clamp(13px, 2vw, 17px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    box-shadow: 0 5px 0 #777;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.action:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #777;
+}
+
+#ability {
+    background: #e52c35;
+    color: white;
+    border-color: #ffb5b8;
+    box-shadow: 0 5px 0 #8c1019;
+}
+
+#ability:active {
+    box-shadow: 0 1px 0 #8c1019;
+}
+
+#status {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 9px 14px;
+    border-radius: 20px;
+    background: #1119;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    max-width: 55%;
+}
+
+#mobileMove {
+    position: absolute;
+    left: 18px;
+    bottom: 25px;
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 5px;
+    pointer-events: auto;
+}
+
+.move {
+    width: 48px;
+    height: 48px;
+    border: 2px solid #ffffffaa;
+    border-radius: 10px;
+    background: #222b;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+}
+
+.move:active {
+    background: #666;
+}
+
+.up {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.left {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.down {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.right {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+#hint {
+    position: absolute;
+    left: 185px;
+    bottom: 25px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: #1119;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media(max-width:650px) {
+    #status {
+        top: auto;
+        bottom: 18px;
+        left: auto;
+        right: 10px;
+        transform: none;
+        max-width: 42%;
+        font-size: 10px;
+    }
+
+    #hint {
+        display: none;
+    }
+
+    #mobileMove {
+        left: 10px;
+        bottom: 15px;
+        grid-template-columns: repeat(3, 43px);
+        grid-template-rows: repeat(2, 43px);
+    }
+
+    .move {
+        width: 43px;
+        height: 43px;
+    }
+
+    #actions {
+        right: 10px;
+        top: 12px;
+        width: 110px;
+    }
+
+    .action {
+        padding: 12px 5px;
+    }
 }
 </style>
 </head>
+
 <body>
 
 <div id="game"></div>
 
 <div id="hud">
-  <div id="title">CITY SMASH</div>
-  <div id="status">Move close to a building to destroy it!</div>
 
-  <div id="actions">
-    <button class="action" id="punch">CLICK</button>
-    <button class="action" id="ability">CLICK</button>
-  </div>
+    <div id="title">CITY SMASH</div>
 
-  <div id="hint">
-    W A S D / ARROWS — MOVE<br>
-    CLICK — PUNCH<br>
-    RED CLICK — SMASH ABILITY
-  </div>
+    <div id="status">
+        Move close to a building to destroy it!
+    </div>
 
-  <div id="mobileMove">
-    <button class="move up" data-dir="up">▲</button>
-    <button class="move left" data-dir="left">◀</button>
-    <button class="move down" data-dir="down">▼</button>
-    <button class="move right" data-dir="right">▶</button>
-  </div>
+    <div id="actions">
+        <button class="action" id="punch">CLICK</button>
+        <button class="action" id="ability">CLICK</button>
+    </div>
+
+    <div id="mobileMove">
+        <button class="move up" data-dir="up">▲</button>
+        <button class="move left" data-dir="left">◀</button>
+        <button class="move down" data-dir="down">▼</button>
+        <button class="move right" data-dir="right">▶</button>
+    </div>
+
+    <div id="hint">
+        ARROWS / WASD — MOVE<br>
+        CLICK — PUNCH<br>
+        RED CLICK — SMASH ABILITY
+    </div>
+
 </div>
 
 <script type="module">
+
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+// SCENE
+
 const scene = new THREE.Scene();
+
 scene.background = new THREE.Color(0x9fb8c8);
 scene.fog = new THREE.Fog(0x9fb8c8, 25, 85);
 
 const camera = new THREE.PerspectiveCamera(
-  60, innerWidth/innerHeight, 0.1, 150
+    60,
+    innerWidth / innerHeight,
+    0.1,
+    150
 );
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 document.getElementById('game').appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x66717c,2.0));
+// LIGHTING
 
-const sun = new THREE.DirectionalLight(0xffffff,2.1);
-sun.position.set(-12,24,14);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-scene.add(sun);
-
-const mat=(color,roughness=.85)=>
-new THREE.MeshStandardMaterial({color,roughness});
-
-const groundMat=mat(0x777b7d);
-const wallMat=mat(0xb9c2c7);
-const trimMat=mat(0x87939a);
-
-const glassMat=new THREE.MeshStandardMaterial({
-color:0x8eb5c8,
-roughness:.25,
-metalness:.1
-});
-
-const ground=new THREE.Mesh(
-new THREE.PlaneGeometry(180,180),
-groundMat
+scene.add(
+    new THREE.HemisphereLight(0xffffff, 0x66717c, 2)
 );
 
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.08;
-ground.receiveShadow=true;
+const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+
+sun.position.set(-12, 24, 14);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+
+scene.add(sun);
+
+// MATERIALS
+
+const mat = (color, roughness = 0.85) =>
+    new THREE.MeshStandardMaterial({
+        color,
+        roughness
+    });
+
+const groundMat = mat(0x777b7d);
+const wallMat = mat(0xb9c2c7);
+const trimMat = mat(0x87939a);
+
+const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x8eb5c8,
+    roughness: 0.25,
+    metalness: 0.1
+});
+
+// OBJECT CREATION
+
+function box(parent, w, h, d, material, x, y, z) {
+
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        material
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    parent.add(mesh);
+
+    return mesh;
+}
+
+// GROUND
+
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(180, 180),
+    groundMat
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.08;
+ground.receiveShadow = true;
+
 scene.add(ground);
 
-function box(parent,w,h,d,material,x,y,z){
- const m=new THREE.Mesh(
- new THREE.BoxGeometry(w,h,d),
- material
- );
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- parent.add(m);
- return m;
+// ROAD
+
+box(scene, 100, 0.12, 13, mat(0x33383b), 0, 0, -13);
+
+for (let i = -45; i < 50; i += 5) {
+    box(scene, 0.13, 0.015, 0.25, mat(0xe7e7dc), i, 0.07, -13);
 }
 
-// ROAD AND SIDEWALKS
-
-box(scene,100,.12,13,mat(0x33383b),0,0,-13);
-
-for(let i=-45;i<50;i+=5){
- box(scene,.13,.015,.25,mat(0xe7e7dc),i,.07,-13);
-}
-
-box(scene,100,.2,4,mat(0x9b9d9c),0,.02,-4);
-box(scene,100,.2,4,mat(0x9b9d9c),0,.02,-22);
-
-// MAIN DESTRUCTIBLE BUILDING
-
-const building=new THREE.Group();
-scene.add(building);
-building.position.set(0,0,-8);
-
-const buildingParts=[];
-
-function part(w,h,d,m,x,y,z){
- const o=box(building,w,h,d,m,x,y,z);
- buildingParts.push(o);
- return o;
-}
-
-part(12,8,1.1,wallMat,0,4,0);
-part(12,.45,1.35,trimMat,0,7.8,0);
-part(12,.35,1.35,trimMat,0,.2,0);
-
-// WINDOWS
-
-for(let x=-4.4;x<=4.5;x+=2.2){
- for(let y=2.3;y<=5.1;y+=2.8){
-
-  part(1.45,1.55,.08,glassMat,x,y,.59);
-
-  part(1.55,.09,.12,trimMat,x,y,.65);
-
-  part(.09,1.62,.12,trimMat,x,y,.65);
- }
-}
-
-part(1.5,2.5,.15,mat(0x737b80),0,1.45,.62);
-part(.12,2.5,.2,trimMat,-.82,1.45,.72);
-part(.12,2.5,.2,trimMat,.82,1.45,.72);
+box(scene, 100, 0.2, 4, mat(0x9b9d9c), 0, 0.02, -4);
+box(scene, 100, 0.2, 4, mat(0x9b9d9c), 0, 0.02, -22);
 
 // BACKGROUND BUILDINGS
 
-for(const [x,z,w,h,c] of [
- [-17,-18,10,12,0xc4cbd0],
- [17,-21,11,15,0xb6c1c8],
- [-25,2,9,10,0xb4bec4],
- [26,4,12,13,0xc7cdd0]
-]){
- const g=new THREE.Group();
- scene.add(g);
- g.position.set(x,0,z);
+for (const [x, z, w, h, c] of [
+    [-17, -18, 10, 12, 0xc4cbd0],
+    [17, -21, 11, 15, 0xb6c1c8],
+    [-25, 2, 9, 10, 0xb4bec4],
+    [26, 4, 12, 13, 0xc7cdd0]
+]) {
 
- box(g,w,h,w*.7,mat(c),0,h/2,0);
+    const g = new THREE.Group();
 
- for(let yy=2;yy<h-1;yy+=2.5){
-  for(let xx=-w/2+1;xx<w/2-1;xx+=2.3){
-   box(g,1.1,1.2,.06,glassMat,xx,yy,w*.351);
-  }
- }
+    scene.add(g);
+    g.position.set(x, 0, z);
+
+    box(g, w, h, w * 0.7, mat(c), 0, h / 2, 0);
+
+    for (let yy = 2; yy < h - 1; yy += 2.5) {
+
+        for (let xx = -w / 2 + 1; xx < w / 2 - 1; xx += 2.3) {
+
+            box(g, 1.1, 1.2, 0.06, glassMat, xx, yy, w * 0.351);
+
+        }
+    }
 }
 
-// FULL GREY ROBLOX AVATAR
+// MAIN BUILDING
 
-const avatar=new THREE.Group();
+const building = new THREE.Group();
+
+scene.add(building);
+building.position.set(0, 0, -8);
+
+const buildingParts = [];
+
+function buildingPart(w, h, d, material, x, y, z) {
+
+    const p = box(
+        building,
+        w, h, d,
+        material,
+        x, y, z
+    );
+
+    buildingParts.push(p);
+
+    return p;
+}
+
+function createBuilding() {
+
+    building.clear();
+    buildingParts.length = 0;
+
+    buildingPart(12, 8, 1.1, wallMat, 0, 4, 0);
+
+    buildingPart(12, 0.45, 1.35, trimMat, 0, 7.8, 0);
+
+    buildingPart(12, 0.35, 1.35, trimMat, 0, 0.2, 0);
+
+    // WINDOWS
+
+    for (let x = -4.4; x <= 4.5; x += 2.2) {
+
+        for (let y = 2.3; y <= 5.1; y += 2.8) {
+
+            buildingPart(1.45, 1.55, 0.08, glassMat, x, y, 0.59);
+
+            buildingPart(1.55, 0.09, 0.12, trimMat, x, y, 0.65);
+
+            buildingPart(0.09, 1.62, 0.12, trimMat, x, y, 0.65);
+
+        }
+    }
+
+    buildingPart(1.5, 2.5, 0.15, mat(0x737b80), 0, 1.45, 0.62);
+
+    buildingPart(0.12, 2.5, 0.2, trimMat, -0.82, 1.45, 0.72);
+
+    buildingPart(0.12, 2.5, 0.2, trimMat, 0.82, 1.45, 0.72);
+}
+
+createBuilding();
+
+// CHARACTER
+
+const avatar = new THREE.Group();
+
 scene.add(avatar);
-avatar.position.set(0,0,2);
 
-const grey=mat(0x999999);
-const darkGrey=mat(0x777777);
+avatar.position.set(0, 0, 2);
 
-const torso=box(avatar,1.05,1.25,.52,grey,0,1.65,0);
-const head=box(avatar,.78,.78,.72,grey,0,2.68,0);
+const grey = mat(0x999999);
+const darkGrey = mat(0x777777);
 
-const leftArm=new THREE.Group();
-leftArm.position.set(-.68,2.05,0);
+// BODY
+
+box(avatar, 1.05, 1.25, 0.52, grey, 0, 1.65, 0);
+
+// HEAD
+
+box(avatar, 0.78, 0.78, 0.72, grey, 0, 2.68, 0);
+
+// ARMS
+
+const leftArm = new THREE.Group();
+
+leftArm.position.set(-0.68, 2.05, 0);
 avatar.add(leftArm);
 
-box(leftArm,.36,.95,.38,grey,0,-.43,0);
+box(leftArm, 0.36, 0.95, 0.38, grey, 0, -0.43, 0);
 
-const rightArm=new THREE.Group();
-rightArm.position.set(.68,2.05,0);
+const rightArm = new THREE.Group();
+
+rightArm.position.set(0.68, 2.05, 0);
 avatar.add(rightArm);
 
-box(rightArm,.36,.95,.38,grey,0,-.43,0);
+box(rightArm, 0.36, 0.95, 0.38, grey, 0, -0.43, 0);
 
-const leftLeg=new THREE.Group();
-leftLeg.position.set(-.27,1.05,0);
+// LEGS
+
+const leftLeg = new THREE.Group();
+
+leftLeg.position.set(-0.27, 1.05, 0);
 avatar.add(leftLeg);
 
-box(leftLeg,.43,1.05,.46,darkGrey,0,-.48,0);
+box(leftLeg, 0.43, 1.05, 0.46, darkGrey, 0, -0.48, 0);
 
-const rightLeg=new THREE.Group();
-rightLeg.position.set(.27,1.05,0);
+const rightLeg = new THREE.Group();
+
+rightLeg.position.set(0.27, 1.05, 0);
 avatar.add(rightLeg);
 
-box(rightLeg,.43,1.05,.46,darkGrey,0,-.48,0);
+box(rightLeg, 0.43, 1.05, 0.46, darkGrey, 0, -0.48, 0);
 
-// GAME VARIABLES
+// VARIABLES
 
-let punchTime=0;
-let abilityTime=0;
-let buildingHP=5;
-let destroyed=false;
+let punchTime = 0;
+let abilityTime = 0;
 
-const status=document.getElementById('status');
+let buildingHP = 5;
+let destroyed = false;
+let respawnTimer = 0;
 
-const keys={};
+const status = document.getElementById('status');
 
-addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
+const keys = {};
 
- if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())){
-  e.preventDefault();
- }
-});
-
-addEventListener('keyup',e=>{
- keys[e.key.toLowerCase()]=false;
-});
-
-// MOBILE MOVEMENT
-
-const mobile={
- up:false,
- down:false,
- left:false,
- right:false
+const mobile = {
+    up: false,
+    down: false,
+    left: false,
+    right: false
 };
 
-document.querySelectorAll('.move').forEach(b=>{
- const dir=b.dataset.dir;
+// KEYBOARD
 
- const on=e=>{
-  e.preventDefault();
-  mobile[dir]=true;
- };
+addEventListener('keydown', e => {
 
- const off=e=>{
-  e.preventDefault();
-  mobile[dir]=false;
- };
+    keys[e.key.toLowerCase()] = true;
 
- b.addEventListener('pointerdown',on);
- b.addEventListener('pointerup',off);
- b.addEventListener('pointerleave',off);
- b.addEventListener('pointercancel',off);
+    if ([
+        'arrowup',
+        'arrowdown',
+        'arrowleft',
+        'arrowright',
+        ' '
+    ].includes(e.key.toLowerCase())) {
+
+        e.preventDefault();
+
+    }
+});
+
+addEventListener('keyup', e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+// SCREEN ARROWS
+// Works on desktop and mobile.
+
+document.querySelectorAll('.move').forEach(button => {
+
+    const dir = button.dataset.dir;
+
+    const start = e => {
+
+        e.preventDefault();
+
+        mobile[dir] = true;
+
+        button.setPointerCapture?.(e.pointerId);
+
+    };
+
+    const stop = e => {
+
+        e.preventDefault();
+
+        mobile[dir] = false;
+
+    };
+
+    button.addEventListener('pointerdown', start);
+    button.addEventListener('pointerup', stop);
+    button.addEventListener('pointercancel', stop);
+    button.addEventListener('lostpointercapture', stop);
+
 });
 
 // BUILDING DISTANCE
 
-function nearBuilding(){
- return !destroyed &&
- Math.hypot(
- avatar.position.x-building.position.x,
- avatar.position.z-building.position.z
- )<10.5;
+function nearBuilding() {
+
+    return !destroyed &&
+        Math.hypot(
+            avatar.position.x - building.position.x,
+            avatar.position.z - building.position.z
+        ) < 10.5;
+
 }
 
-// BUILDING DAMAGE
+// DEBRIS
 
-function damageBuilding(amount){
+const debris = [];
 
- if(destroyed)return;
+function collapseBuilding() {
 
- if(!nearBuilding()){
-  status.textContent='Get closer to the building!';
-  return;
- }
+    destroyed = true;
+    respawnTimer = 5;
 
- buildingHP=Math.max(0,buildingHP-amount);
+    status.textContent = 'BUILDING DESTROYED! RESPAWNING IN 5 SECONDS';
 
- status.textContent=buildingHP>0
- ?`BUILDING DAMAGE: ${5-buildingHP}/5`
- :'BUILDING DESTROYED!';
+    buildingParts.forEach((p, i) => {
 
- if(buildingHP===0){
-  collapseBuilding();
- }
+        const world = new THREE.Vector3();
+
+        p.getWorldPosition(world);
+
+        const shard = new THREE.Mesh(
+            new THREE.BoxGeometry(
+                Math.max(0.25, p.geometry.parameters.width * 0.7),
+                Math.max(0.25, p.geometry.parameters.height * 0.7),
+                Math.max(0.2, p.geometry.parameters.depth * 0.8)
+            ),
+            mat(i % 2 ? 0xaab3b8 : 0x858f95)
+        );
+
+        shard.position.copy(world);
+
+        shard.userData.velocity = new THREE.Vector3(
+            (Math.random() - 0.5) * 0.18,
+            Math.random() * 0.22 + 0.05,
+            (Math.random() - 0.5) * 0.18
+        );
+
+        scene.add(shard);
+
+        debris.push(shard);
+
+    });
+
+    building.visible = false;
+
 }
 
-// COLLAPSE BUILDING
+// BUILDING RESPAWN
 
-const debris=[];
+function respawnBuilding() {
 
-function collapseBuilding(){
+    createBuilding();
 
- destroyed=true;
+    building.visible = true;
 
- buildingParts.forEach((p,i)=>{
+    buildingHP = 5;
+    destroyed = false;
+    respawnTimer = 0;
 
-  const world=new THREE.Vector3();
-  p.getWorldPosition(world);
+    status.textContent = 'BUILDING RESPAWNED! DESTROY IT AGAIN!';
 
-  const shard=new THREE.Mesh(
-   new THREE.BoxGeometry(
-    Math.max(.25,p.geometry.parameters.width*.7),
-    Math.max(.25,p.geometry.parameters.height*.7),
-    Math.max(.2,p.geometry.parameters.depth*.8)
-   ),
-   mat(i%2?0xaab3b8:0x858f95)
-  );
+}
 
-  shard.position.copy(world);
-  shard.rotation.copy(p.rotation);
+// DAMAGE
 
-  shard.userData.velocity=new THREE.Vector3(
-   (Math.random()-.5)*.18,
-   Math.random()*.22+.05,
-   (Math.random()-.5)*.18
-  );
+function damageBuilding(amount) {
 
-  scene.add(shard);
-  debris.push(shard);
- });
+    if (destroyed) return;
 
- building.visible=false;
+    if (!nearBuilding()) {
+
+        status.textContent = 'GET CLOSER TO THE BUILDING!';
+
+        return;
+    }
+
+    buildingHP = Math.max(0, buildingHP - amount);
+
+    if (buildingHP > 0) {
+
+        status.textContent =
+            `BUILDING DAMAGE: ${5 - buildingHP}/5`;
+
+    } else {
+
+        collapseBuilding();
+
+    }
+
 }
 
 // PUNCH
 
-function punch(){
+function punch() {
 
- punchTime=.42;
+    punchTime = 0.42;
 
- rightArm.rotation.x=-1.6;
- rightArm.rotation.z=-.2;
+    rightArm.rotation.x = -1.6;
+    rightArm.rotation.z = -0.2;
 
- damageBuilding(1);
+    damageBuilding(1);
+
 }
 
 // ABILITY
 
-const effects=[];
+const effects = [];
 
-function ability(){
+function ability() {
 
- abilityTime=.8;
+    abilityTime = 0.8;
 
- damageBuilding(5);
+    leftArm.rotation.x = -1.3;
 
- const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(1.2,.12,8,48),
-  new THREE.MeshBasicMaterial({color:0xff3038})
- );
+    damageBuilding(5);
 
- ring.rotation.x=Math.PI/2;
- ring.position.set(
-  avatar.position.x,
-  .15,
-  avatar.position.z
- );
+    const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(1.2, 0.12, 8, 48),
+        new THREE.MeshBasicMaterial({
+            color: 0xff3038,
+            transparent: true
+        })
+    );
 
- scene.add(ring);
+    ring.rotation.x = Math.PI / 2;
 
- effects.push({
-  mesh:ring,
-  life:.65
- });
+    ring.position.set(
+        avatar.position.x,
+        0.15,
+        avatar.position.z
+    );
+
+    scene.add(ring);
+
+    effects.push({
+        mesh: ring,
+        life: 0.65
+    });
+
 }
 
-// BUTTON EVENTS
+// BUTTONS
 
-document.getElementById('punch').addEventListener('click',punch);
-document.getElementById('ability').addEventListener('click',ability);
+document.getElementById('punch').addEventListener('click', punch);
+
+document.getElementById('ability').addEventListener('click', ability);
+
+// CAMERA
+// Fixed behind the character to prevent camera rotation wobble.
+
+const cameraOffset = new THREE.Vector3(0, 5.5, 10.5);
+
+const cameraTarget = new THREE.Vector3();
+
+camera.position.set(0, 7.2, 12.5);
+
+const clock = new THREE.Clock();
 
 // GAME LOOP
 
-const clock=new THREE.Clock();
+function animate() {
 
-function animate(){
+    requestAnimationFrame(animate);
 
- requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.04);
 
- const dt=Math.min(clock.getDelta(),.04);
+    // MOVEMENT
 
- const forward=
- (keys.w||keys.arrowup||mobile.up?1:0)-
- (keys.s||keys.arrowdown||mobile.down?1:0);
+    const forward =
+        (keys.w || keys.arrowup || mobile.up ? 1 : 0) -
+        (keys.s || keys.arrowdown || mobile.down ? 1 : 0);
 
- const side=
- (keys.d||keys.arrowright||mobile.right?1:0)-
- (keys.a||keys.arrowleft||mobile.left?1:0);
+    const side =
+        (keys.d || keys.arrowright || mobile.right ? 1 : 0) -
+        (keys.a || keys.arrowleft || mobile.left ? 1 : 0);
 
- const moving=forward!==0||side!==0;
+    const moving = forward !== 0 || side !== 0;
 
- if(moving){
+    if (moving) {
 
-  const len=Math.hypot(forward,side);
+        const len = Math.hypot(forward, side);
 
-  const dx=side/len;
-  const dz=-forward/len;
+        const dx = side / len;
+        const dz = -forward / len;
 
-  avatar.position.x+=dx*dt*5;
-  avatar.position.z+=dz*dt*5;
+        avatar.position.x += dx * dt * 5;
+        avatar.position.z += dz * dt * 5;
 
-  avatar.rotation.y=Math.atan2(dx,dz);
+        // Smooth character rotation
 
-  leftLeg.rotation.x=Math.sin(performance.now()*.012)*.55;
-  rightLeg.rotation.x=-leftLeg.rotation.x;
+        const targetRotation = Math.atan2(dx, dz);
 
- }else{
+        let angleDiff =
+            targetRotation - avatar.rotation.y;
 
-  leftLeg.rotation.x*=.8;
-  rightLeg.rotation.x*=.8;
- }
+        angleDiff = Math.atan2(
+            Math.sin(angleDiff),
+            Math.cos(angleDiff)
+        );
 
- avatar.position.x=THREE.MathUtils.clamp(
- avatar.position.x,-38,38
- );
+        avatar.rotation.y += angleDiff * Math.min(1, dt * 12);
 
- avatar.position.z=THREE.MathUtils.clamp(
- avatar.position.z,-32,22
- );
+        // WALK ANIMATION
 
- // PUNCH ANIMATION
+        leftLeg.rotation.x =
+            Math.sin(performance.now() * 0.012) * 0.55;
 
- if(punchTime>0){
-  punchTime-=dt;
+        rightLeg.rotation.x = -leftLeg.rotation.x;
 
-  if(punchTime<=0){
-   rightArm.rotation.set(0,0,0);
-  }
- }
+        torso.position.y =
+            1.65 + Math.abs(Math.sin(performance.now() * 0.012)) * 0.04;
 
- // ABILITY ANIMATION
+    } else {
 
- if(abilityTime>0){
+        leftLeg.rotation.x *= 0.8;
+        rightLeg.rotation.x *= 0.8;
 
-  abilityTime-=dt;
-  leftArm.rotation.x=-1.3;
+        torso.position.y = THREE.MathUtils.lerp(
+            torso.position.y,
+            1.65,
+            0.15
+        );
 
-  if(abilityTime<=0){
-   leftArm.rotation.set(0,0,0);
-  }
- }
+    }
 
- // STATUS
+    avatar.position.x = THREE.MathUtils.clamp(
+        avatar.position.x,
+        -38,
+        38
+    );
 
- if(!destroyed && nearBuilding() && buildingHP<5){
-  status.textContent=
-  `BUILDING DAMAGE: ${5-buildingHP}/5 — KEEP HITTING!`;
- }
+    avatar.position.z = THREE.MathUtils.clamp(
+        avatar.position.z,
+        -32,
+        22
+    );
 
- // DEBRIS PHYSICS
+    // PUNCH ANIMATION
 
- for(let i=debris.length-1;i>=0;i--){
+    if (punchTime > 0) {
 
-  const p=debris[i];
+        punchTime -= dt;
 
-  p.position.addScaledVector(p.userData.velocity,dt*12);
+        if (punchTime <= 0) {
 
-  p.userData.velocity.y-=dt*.55;
+            rightArm.rotation.set(0, 0, 0);
 
-  p.rotation.x+=dt;
-  p.rotation.z+=dt*.7;
+        }
 
-  if(p.position.y<-.5){
-   scene.remove(p);
-   debris.splice(i,1);
-  }
- }
+    }
 
- // ABILITY EFFECTS
+    // ABILITY ANIMATION
 
- for(let i=effects.length-1;i>=0;i--){
+    if (abilityTime > 0) {
 
-  const e=effects[i];
+        abilityTime -= dt;
 
-  e.life-=dt;
-  e.mesh.scale.multiplyScalar(1+dt*2);
-  e.mesh.material.opacity=Math.max(0,e.life/.65);
-  e.mesh.material.transparent=true;
+        if (abilityTime <= 0) {
 
-  if(e.life<=0){
-   scene.remove(e.mesh);
-   effects.splice(i,1);
-  }
- }
+            leftArm.rotation.set(0, 0, 0);
 
- // CAMERA
+        }
 
- const target=new THREE.Vector3(
- avatar.position.x,
- 1.7,
- avatar.position.z
- );
+    }
 
- const camOffset=new THREE.Vector3(
- 0,5.5,10.5
- ).applyAxisAngle(
- new THREE.Vector3(0,1,0),
- avatar.rotation.y
- );
+    // BUILDING RESPAWN TIMER
 
- camera.position.lerp(
- target.clone().add(camOffset),
- .09
- );
+    if (destroyed) {
 
- camera.lookAt(target);
+        respawnTimer -= dt;
 
- renderer.render(scene,camera);
+        if (respawnTimer <= 0) {
+
+            respawnBuilding();
+
+        } else {
+
+            status.textContent =
+                `BUILDING DESTROYED! RESPAWNING IN ${Math.ceil(respawnTimer)}s`;
+
+        }
+
+    }
+
+    // DEBRIS PHYSICS
+
+    for (let i = debris.length - 1; i >= 0; i--) {
+
+        const p = debris[i];
+
+        p.position.addScaledVector(
+            p.userData.velocity,
+            dt * 12
+        );
+
+        p.userData.velocity.y -= dt * 0.55;
+
+        p.rotation.x += dt;
+        p.rotation.z += dt * 0.7;
+
+        if (p.position.y < -0.5) {
+
+            scene.remove(p);
+
+            debris.splice(i, 1);
+
+        }
+
+    }
+
+    // ABILITY EFFECTS
+
+    for (let i = effects.length - 1; i >= 0; i--) {
+
+        const e = effects[i];
+
+        e.life -= dt;
+
+        e.mesh.scale.multiplyScalar(1 + dt * 2);
+
+        e.mesh.material.opacity = Math.max(0, e.life / 0.65);
+
+        if (e.life <= 0) {
+
+            scene.remove(e.mesh);
+
+            effects.splice(i, 1);
+
+        }
+
+    }
+
+    // STABLE CAMERA FOLLOW
+
+    cameraTarget.set(
+        avatar.position.x,
+        1.7,
+        avatar.position.z
+    );
+
+    const desiredCameraPosition = cameraTarget.clone().add(cameraOffset);
+
+    const smooth = 1 - Math.exp(-7 * dt);
+
+    camera.position.lerp(
+        desiredCameraPosition,
+        smooth
+    );
+
+    camera.lookAt(cameraTarget);
+
+    // RENDER
+
+    renderer.render(scene, camera);
+
 }
 
 animate();
 
 // RESIZE
 
-addEventListener('resize',()=>{
+addEventListener('resize', () => {
 
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
+    camera.aspect = innerWidth / innerHeight;
 
- renderer.setSize(innerWidth,innerHeight);
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(innerWidth, innerHeight);
 
 });
+
 </script>
+
 </body>
 </html>
