@@ -1,1 +1,548 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CLICK - Roblox Style</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9eb6c5;font-family:Arial,Helvetica,sans-serif}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;color:white}
+#title{position:absolute;top:16px;left:18px;font-size:clamp(17px,3vw,25px);font-weight:900;letter-spacing:2px;text-shadow:0 2px 5px #333}
+#hint{position:absolute;left:18px;bottom:18px;padding:10px 13px;border-radius:8px;background:#1119;font-size:12px;line-height:1.5}
+#actions{position:absolute;right:clamp(10px,3vw,28px);top:clamp(12px,3vw,25px);display:flex;flex-direction:column;gap:10px;align-items:stretch;width:clamp(112px,19vw,160px);pointer-events:auto}
+.action{border:2px solid #fff;color:#222;background:#f5f5f5;border-radius:10px;padding:clamp(11px,2.2vw,16px) 8px;font-size:clamp(13px,2vw,17px);font-weight:900;letter-spacing:1px;box-shadow:0 5px 0 #777;cursor:pointer;touch-action:manipulation}
+.action:active{transform:translateY(4px);box-shadow:0 1px 0 #777}
+#ability{background:#e52c35;color:white;border-color:#ffb5b8;box-shadow:0 5px 0 #8c1019}
+#ability:active{box-shadow:0 1px 0 #8c1019}
+#status{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:20px;background:#1119;font-size:12px;font-weight:bold;white-space:nowrap;text-align:center}
+#mobileMove{position:absolute;left:18px;bottom:92px;display:none;gap:6px;pointer-events:auto}
+.move{width:43px;height:43px;border:1px solid #fff8;border-radius:9px;background:#2229;color:white;font-size:20px;font-weight:bold;touch-action:none}
+@media(max-width:650px){
+#hint{font-size:10px;max-width:185px}
+#status{top:auto;bottom:18px;left:auto;right:12px;transform:none;max-width:48%;white-space:normal}
+#mobileMove{display:grid;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px)}
+#mobileMove .up{grid-column:2;grid-row:1}
+#mobileMove .left{grid-column:1;grid-row:2}
+#mobileMove .down{grid-column:2;grid-row:2}
+#mobileMove .right{grid-column:3;grid-row:2}
+}
+</style>
+</head>
+<body>
+
+<div id="game"></div>
+
+<div id="hud">
+  <div id="title">CITY SMASH</div>
+  <div id="status">Move close to a building to destroy it!</div>
+
+  <div id="actions">
+    <button class="action" id="punch">CLICK</button>
+    <button class="action" id="ability">CLICK</button>
+  </div>
+
+  <div id="hint">
+    W A S D / ARROWS — MOVE<br>
+    CLICK — PUNCH<br>
+    RED CLICK — SMASH ABILITY
+  </div>
+
+  <div id="mobileMove">
+    <button class="move up" data-dir="up">▲</button>
+    <button class="move left" data-dir="left">◀</button>
+    <button class="move down" data-dir="down">▼</button>
+    <button class="move right" data-dir="right">▶</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fb8c8);
+scene.fog = new THREE.Fog(0x9fb8c8, 25, 85);
+
+const camera = new THREE.PerspectiveCamera(
+  60, innerWidth/innerHeight, 0.1, 150
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+document.getElementById('game').appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x66717c,2.0));
+
+const sun = new THREE.DirectionalLight(0xffffff,2.1);
+sun.position.set(-12,24,14);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
+
+const mat=(color,roughness=.85)=>
+new THREE.MeshStandardMaterial({color,roughness});
+
+const groundMat=mat(0x777b7d);
+const wallMat=mat(0xb9c2c7);
+const trimMat=mat(0x87939a);
+
+const glassMat=new THREE.MeshStandardMaterial({
+color:0x8eb5c8,
+roughness:.25,
+metalness:.1
+});
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(180,180),
+groundMat
+);
+
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.08;
+ground.receiveShadow=true;
+scene.add(ground);
+
+function box(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(
+ new THREE.BoxGeometry(w,h,d),
+ material
+ );
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+// ROAD AND SIDEWALKS
+
+box(scene,100,.12,13,mat(0x33383b),0,0,-13);
+
+for(let i=-45;i<50;i+=5){
+ box(scene,.13,.015,.25,mat(0xe7e7dc),i,.07,-13);
+}
+
+box(scene,100,.2,4,mat(0x9b9d9c),0,.02,-4);
+box(scene,100,.2,4,mat(0x9b9d9c),0,.02,-22);
+
+// MAIN DESTRUCTIBLE BUILDING
+
+const building=new THREE.Group();
+scene.add(building);
+building.position.set(0,0,-8);
+
+const buildingParts=[];
+
+function part(w,h,d,m,x,y,z){
+ const o=box(building,w,h,d,m,x,y,z);
+ buildingParts.push(o);
+ return o;
+}
+
+part(12,8,1.1,wallMat,0,4,0);
+part(12,.45,1.35,trimMat,0,7.8,0);
+part(12,.35,1.35,trimMat,0,.2,0);
+
+// WINDOWS
+
+for(let x=-4.4;x<=4.5;x+=2.2){
+ for(let y=2.3;y<=5.1;y+=2.8){
+
+  part(1.45,1.55,.08,glassMat,x,y,.59);
+
+  part(1.55,.09,.12,trimMat,x,y,.65);
+
+  part(.09,1.62,.12,trimMat,x,y,.65);
+ }
+}
+
+part(1.5,2.5,.15,mat(0x737b80),0,1.45,.62);
+part(.12,2.5,.2,trimMat,-.82,1.45,.72);
+part(.12,2.5,.2,trimMat,.82,1.45,.72);
+
+// BACKGROUND BUILDINGS
+
+for(const [x,z,w,h,c] of [
+ [-17,-18,10,12,0xc4cbd0],
+ [17,-21,11,15,0xb6c1c8],
+ [-25,2,9,10,0xb4bec4],
+ [26,4,12,13,0xc7cdd0]
+]){
+ const g=new THREE.Group();
+ scene.add(g);
+ g.position.set(x,0,z);
+
+ box(g,w,h,w*.7,mat(c),0,h/2,0);
+
+ for(let yy=2;yy<h-1;yy+=2.5){
+  for(let xx=-w/2+1;xx<w/2-1;xx+=2.3){
+   box(g,1.1,1.2,.06,glassMat,xx,yy,w*.351);
+  }
+ }
+}
+
+// FULL GREY ROBLOX AVATAR
+
+const avatar=new THREE.Group();
+scene.add(avatar);
+avatar.position.set(0,0,2);
+
+const grey=mat(0x999999);
+const darkGrey=mat(0x777777);
+
+const torso=box(avatar,1.05,1.25,.52,grey,0,1.65,0);
+const head=box(avatar,.78,.78,.72,grey,0,2.68,0);
+
+const leftArm=new THREE.Group();
+leftArm.position.set(-.68,2.05,0);
+avatar.add(leftArm);
+
+box(leftArm,.36,.95,.38,grey,0,-.43,0);
+
+const rightArm=new THREE.Group();
+rightArm.position.set(.68,2.05,0);
+avatar.add(rightArm);
+
+box(rightArm,.36,.95,.38,grey,0,-.43,0);
+
+const leftLeg=new THREE.Group();
+leftLeg.position.set(-.27,1.05,0);
+avatar.add(leftLeg);
+
+box(leftLeg,.43,1.05,.46,darkGrey,0,-.48,0);
+
+const rightLeg=new THREE.Group();
+rightLeg.position.set(.27,1.05,0);
+avatar.add(rightLeg);
+
+box(rightLeg,.43,1.05,.46,darkGrey,0,-.48,0);
+
+// GAME VARIABLES
+
+let punchTime=0;
+let abilityTime=0;
+let buildingHP=5;
+let destroyed=false;
+
+const status=document.getElementById('status');
+
+const keys={};
+
+addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())){
+  e.preventDefault();
+ }
+});
+
+addEventListener('keyup',e=>{
+ keys[e.key.toLowerCase()]=false;
+});
+
+// MOBILE MOVEMENT
+
+const mobile={
+ up:false,
+ down:false,
+ left:false,
+ right:false
+};
+
+document.querySelectorAll('.move').forEach(b=>{
+ const dir=b.dataset.dir;
+
+ const on=e=>{
+  e.preventDefault();
+  mobile[dir]=true;
+ };
+
+ const off=e=>{
+  e.preventDefault();
+  mobile[dir]=false;
+ };
+
+ b.addEventListener('pointerdown',on);
+ b.addEventListener('pointerup',off);
+ b.addEventListener('pointerleave',off);
+ b.addEventListener('pointercancel',off);
+});
+
+// BUILDING DISTANCE
+
+function nearBuilding(){
+ return !destroyed &&
+ Math.hypot(
+ avatar.position.x-building.position.x,
+ avatar.position.z-building.position.z
+ )<10.5;
+}
+
+// BUILDING DAMAGE
+
+function damageBuilding(amount){
+
+ if(destroyed)return;
+
+ if(!nearBuilding()){
+  status.textContent='Get closer to the building!';
+  return;
+ }
+
+ buildingHP=Math.max(0,buildingHP-amount);
+
+ status.textContent=buildingHP>0
+ ?`BUILDING DAMAGE: ${5-buildingHP}/5`
+ :'BUILDING DESTROYED!';
+
+ if(buildingHP===0){
+  collapseBuilding();
+ }
+}
+
+// COLLAPSE BUILDING
+
+const debris=[];
+
+function collapseBuilding(){
+
+ destroyed=true;
+
+ buildingParts.forEach((p,i)=>{
+
+  const world=new THREE.Vector3();
+  p.getWorldPosition(world);
+
+  const shard=new THREE.Mesh(
+   new THREE.BoxGeometry(
+    Math.max(.25,p.geometry.parameters.width*.7),
+    Math.max(.25,p.geometry.parameters.height*.7),
+    Math.max(.2,p.geometry.parameters.depth*.8)
+   ),
+   mat(i%2?0xaab3b8:0x858f95)
+  );
+
+  shard.position.copy(world);
+  shard.rotation.copy(p.rotation);
+
+  shard.userData.velocity=new THREE.Vector3(
+   (Math.random()-.5)*.18,
+   Math.random()*.22+.05,
+   (Math.random()-.5)*.18
+  );
+
+  scene.add(shard);
+  debris.push(shard);
+ });
+
+ building.visible=false;
+}
+
+// PUNCH
+
+function punch(){
+
+ punchTime=.42;
+
+ rightArm.rotation.x=-1.6;
+ rightArm.rotation.z=-.2;
+
+ damageBuilding(1);
+}
+
+// ABILITY
+
+const effects=[];
+
+function ability(){
+
+ abilityTime=.8;
+
+ damageBuilding(5);
+
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(1.2,.12,8,48),
+  new THREE.MeshBasicMaterial({color:0xff3038})
+ );
+
+ ring.rotation.x=Math.PI/2;
+ ring.position.set(
+  avatar.position.x,
+  .15,
+  avatar.position.z
+ );
+
+ scene.add(ring);
+
+ effects.push({
+  mesh:ring,
+  life:.65
+ });
+}
+
+// BUTTON EVENTS
+
+document.getElementById('punch').addEventListener('click',punch);
+document.getElementById('ability').addEventListener('click',ability);
+
+// GAME LOOP
+
+const clock=new THREE.Clock();
+
+function animate(){
+
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.04);
+
+ const forward=
+ (keys.w||keys.arrowup||mobile.up?1:0)-
+ (keys.s||keys.arrowdown||mobile.down?1:0);
+
+ const side=
+ (keys.d||keys.arrowright||mobile.right?1:0)-
+ (keys.a||keys.arrowleft||mobile.left?1:0);
+
+ const moving=forward!==0||side!==0;
+
+ if(moving){
+
+  const len=Math.hypot(forward,side);
+
+  const dx=side/len;
+  const dz=-forward/len;
+
+  avatar.position.x+=dx*dt*5;
+  avatar.position.z+=dz*dt*5;
+
+  avatar.rotation.y=Math.atan2(dx,dz);
+
+  leftLeg.rotation.x=Math.sin(performance.now()*.012)*.55;
+  rightLeg.rotation.x=-leftLeg.rotation.x;
+
+ }else{
+
+  leftLeg.rotation.x*=.8;
+  rightLeg.rotation.x*=.8;
+ }
+
+ avatar.position.x=THREE.MathUtils.clamp(
+ avatar.position.x,-38,38
+ );
+
+ avatar.position.z=THREE.MathUtils.clamp(
+ avatar.position.z,-32,22
+ );
+
+ // PUNCH ANIMATION
+
+ if(punchTime>0){
+  punchTime-=dt;
+
+  if(punchTime<=0){
+   rightArm.rotation.set(0,0,0);
+  }
+ }
+
+ // ABILITY ANIMATION
+
+ if(abilityTime>0){
+
+  abilityTime-=dt;
+  leftArm.rotation.x=-1.3;
+
+  if(abilityTime<=0){
+   leftArm.rotation.set(0,0,0);
+  }
+ }
+
+ // STATUS
+
+ if(!destroyed && nearBuilding() && buildingHP<5){
+  status.textContent=
+  `BUILDING DAMAGE: ${5-buildingHP}/5 — KEEP HITTING!`;
+ }
+
+ // DEBRIS PHYSICS
+
+ for(let i=debris.length-1;i>=0;i--){
+
+  const p=debris[i];
+
+  p.position.addScaledVector(p.userData.velocity,dt*12);
+
+  p.userData.velocity.y-=dt*.55;
+
+  p.rotation.x+=dt;
+  p.rotation.z+=dt*.7;
+
+  if(p.position.y<-.5){
+   scene.remove(p);
+   debris.splice(i,1);
+  }
+ }
+
+ // ABILITY EFFECTS
+
+ for(let i=effects.length-1;i>=0;i--){
+
+  const e=effects[i];
+
+  e.life-=dt;
+  e.mesh.scale.multiplyScalar(1+dt*2);
+  e.mesh.material.opacity=Math.max(0,e.life/.65);
+  e.mesh.material.transparent=true;
+
+  if(e.life<=0){
+   scene.remove(e.mesh);
+   effects.splice(i,1);
+  }
+ }
+
+ // CAMERA
+
+ const target=new THREE.Vector3(
+ avatar.position.x,
+ 1.7,
+ avatar.position.z
+ );
+
+ const camOffset=new THREE.Vector3(
+ 0,5.5,10.5
+ ).applyAxisAngle(
+ new THREE.Vector3(0,1,0),
+ avatar.rotation.y
+ );
+
+ camera.position.lerp(
+ target.clone().add(camOffset),
+ .09
+ );
+
+ camera.lookAt(target);
+
+ renderer.render(scene,camera);
+}
+
+animate();
+
+// RESIZE
+
+addEventListener('resize',()=>{
+
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
+
+});
+</script>
+</body>
+</html>
