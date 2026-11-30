@@ -55,12 +55,6 @@
       pointer-events: auto;
     }
 
-    #otherButton,
-    #updateLogButton {
-      background: white;
-      color: black;
-    }
-
     /* UPDATE LOG WINDOW */
 
     #updateLogWindow {
@@ -74,6 +68,7 @@
       border: 3px solid #444444;
       border-radius: 8px;
       z-index: 20;
+      overflow: hidden;
     }
 
     #updateLogClose {
@@ -87,6 +82,25 @@
       color: white;
       font-size: 24px;
       border-radius: 5px;
+      z-index: 2;
+    }
+
+    .updateContent {
+      color: white;
+      padding: 25px;
+      padding-top: 45px;
+      font-size: 15px;
+      overflow-y: auto;
+      max-height: 100%;
+    }
+
+    .updateContent h2 {
+      font-size: 19px;
+      margin-bottom: 15px;
+    }
+
+    .updateContent p {
+      margin: 8px 0;
     }
 
     /* TEAM SELECTION */
@@ -281,6 +295,16 @@
         padding: 15px 20px;
         font-size: 17px;
       }
+
+      .updateContent {
+        font-size: 13px;
+        padding: 20px;
+        padding-top: 50px;
+      }
+
+      .updateContent h2 {
+        font-size: 16px;
+      }
     }
   </style>
 </head>
@@ -299,6 +323,18 @@
 
   <div id="updateLogWindow">
     <button id="updateLogClose">X</button>
+
+    <div class="updateContent">
+      <h2>BB GAME 0.1 (BETA RELEASE)</h2>
+      <p>- SHOP</p>
+      <p>- TEAMS</p>
+
+      <br>
+
+      <h2>OTHER GAME ROTATION 0.1 (BETA RELEASE)</h2>
+      <p>- JJS ADDED TO THE ROTATION</p>
+      <p>- JJS CREATED FOR THE ROTATION</p>
+    </div>
   </div>
 
   <!-- TEAM SELECTION -->
@@ -513,4 +549,3 @@
 
 </body>
 </html>
-
