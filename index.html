@@ -55,6 +55,21 @@
       pointer-events: auto;
     }
 
+    /* OTHER SELECTION */
+
+    #otherSelection {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    #otherSelection button {
+      width: 220px;
+      background: white;
+      color: black;
+    }
+
     /* UPDATE LOG WINDOW */
 
     #updateLogWindow {
@@ -114,7 +129,8 @@
 
     #coolestButton,
     #comingButton,
-    #backButton {
+    #backButton,
+    #otherBackButton {
       background: white;
       color: black;
     }
@@ -132,6 +148,10 @@
       margin: 30px auto 0;
       font-size: 16px;
       padding: 14px 35px;
+    }
+
+    #otherBackButton {
+      margin-top: 10px;
     }
 
     /* CHARACTER */
@@ -319,6 +339,14 @@
     <button class="startButton" id="updateLogButton">UPDATE LOG</button>
   </div>
 
+  <!-- OTHER SELECTION -->
+
+  <div id="otherSelection">
+    <button id="bbWorldsButton">BB WORLDS</button>
+    <button id="jjsButton">JJS</button>
+    <button id="otherBackButton">BACK</button>
+  </div>
+
   <!-- UPDATE LOG WINDOW -->
 
   <div id="updateLogWindow">
@@ -331,9 +359,15 @@
 
       <br>
 
-      <h2>OTHER GAME ROTATION 0.1 (BETA RELEASE)</h2>
-      <p>- JJS ADDED TO THE ROTATION</p>
-      <p>- JJS CREATED FOR THE ROTATION</p>
+      <h2>JJS 0.1 (BETA RELEASE)</h2>
+      <p>- JJS CREATED</p>
+      <p>- BUILDINGS ADDED</p>
+
+      <br>
+
+      <h2>BB WORLDS 0.1 (BETA RELEASE)</h2>
+      <p>- BB WORLDS CREATED</p>
+      <p>- NEW MONSTER ADDED (BLACK GOO)</p>
     </div>
   </div>
 
@@ -380,6 +414,11 @@
     const otherButton = document.getElementById("otherButton");
     const updateLogButton = document.getElementById("updateLogButton");
 
+    const otherSelection = document.getElementById("otherSelection");
+    const otherBackButton = document.getElementById("otherBackButton");
+    const bbWorldsButton = document.getElementById("bbWorldsButton");
+    const jjsButton = document.getElementById("jjsButton");
+
     const updateLogWindow = document.getElementById("updateLogWindow");
     const updateLogClose = document.getElementById("updateLogClose");
 
@@ -388,7 +427,6 @@
     const messageText = document.getElementById("messageText");
     const backButton = document.getElementById("backButton");
 
-    const arrowControls = document.getElementById("arrowControls");
     const character = document.getElementById("character");
     const shopArea = document.getElementById("shopArea");
     const shopWindow = document.getElementById("shopWindow");
@@ -416,7 +454,27 @@
     /* OTHER */
 
     otherButton.addEventListener("click", () => {
+      startScreen.style.display = "none";
+      otherSelection.style.display = "flex";
+    });
+
+    /* BB WORLDS */
+
+    bbWorldsButton.addEventListener("click", () => {
+      window.location.href = "clickQ.html";
+    });
+
+    /* JJS */
+
+    jjsButton.addEventListener("click", () => {
       window.location.href = "click.html";
+    });
+
+    /* OTHER BACK */
+
+    otherBackButton.addEventListener("click", () => {
+      otherSelection.style.display = "none";
+      startScreen.style.display = "flex";
     });
 
     /* OPEN UPDATE LOG */
@@ -444,7 +502,7 @@
 
       character.style.display = "block";
       shopArea.style.display = "flex";
-      arrowControls.style.display = "grid";
+      document.getElementById("arrowControls").style.display = "grid";
 
       updateCharacter();
     });
