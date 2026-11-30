@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClickQ</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+canvas {
+    display: block;
+}
+
+.controls {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    display: grid;
+    grid-template-columns: 55px 55px 55px;
+    grid-template-rows: 55px 55px;
+    gap: 7px;
+    z-index: 10;
+}
+
+.arrow {
+    border: 2px solid white;
+    background: rgba(0,0,0,0.65);
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+}
+
+.arrow:active {
+    background: white;
+    color: black;
+}
+
+#up {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#left {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#down {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+#right {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+@media (max-width: 600px) {
+    .controls {
+        right: 15px;
+        bottom: 15px;
+        transform: scale(0.9);
+        transform-origin: bottom right;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="controls">
+    <button class="arrow" id="up">▲</button>
+    <button class="arrow" id="left">◀</button>
+    <button class="arrow" id="down">▼</button>
+    <button class="arrow" id="right">▶</button>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+/* SCENE */
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b9df);
+scene.fog = new THREE.Fog(0x87b9df, 65, 180);
+
+const camera = new THREE.PerspectiveCamera(
+    70,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    300
+);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+/* LIGHTING */
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x567344, 2));
+
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(30, 60, 20);
+scene.add(sun);
+
+/* GRASS MAP */
+
+const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(200, 200),
+    new THREE.MeshStandardMaterial({ color: 0x398b32 })
+);
+
+grass.rotation.x = -Math.PI / 2;
+grass.position.y = -0.05;
+scene.add(grass);
+
+/* RANDOM GRASS DETAILS */
+
+for (let i = 0; i < 500; i++) {
+    const detail = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.08, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x2f7929 })
+    );
+
+    detail.position.set(
+        Math.random() * 180 - 90,
+        0.02,
+        Math.random() * 180 - 90
+    );
+
+    scene.add(detail);
+}
+
+/* PLAYER */
+
+const player = new THREE.Group();
+scene.add(player);
+
+const grey = new THREE.MeshStandardMaterial({ color: 0x999999 });
+
+function makeBox(parent, w, h, d, material, x, y, z) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        material
+    );
+
+    mesh.position.set(x, y, z);
+    parent.add(mesh);
+    return mesh;
+}
+
+makeBox(player, 1.05, 1.25, 0.52, grey, 0, 1.65, 0);
+makeBox(player, 0.55, 0.55, 0.55, grey, 0, 2.55, 0);
+
+const armLeft = makeBox(player, 0.3, 1.1, 0.35, grey, -0.7, 1.65, 0);
+const armRight = makeBox(player, 0.3, 1.1, 0.35, grey, 0.7, 1.65, 0);
+
+const legLeft = makeBox(player, 0.4, 1.0, 0.42, grey, -0.27, 0.5, 0);
+const legRight = makeBox(player, 0.4, 1.0, 0.42, grey, 0.27, 0.5, 0);
+
+player.position.set(0, 0, 0);
+
+/* BLACK ENEMY */
+
+const enemy = new THREE.Group();
+scene.add(enemy);
+
+const black = new THREE.MeshStandardMaterial({ color: 0x050505 });
+
+makeBox(enemy, 1.05, 1.25, 0.52, black, 0, 1.65, 0);
+makeBox(enemy, 0.55, 0.55, 0.55, black, 0, 2.55, 0);
+
+makeBox(enemy, 0.3, 1.1, 0.35, black, -0.7, 1.65, 0);
+makeBox(enemy, 0.3, 1.1, 0.35, black, 0.7, 1.65, 0);
+
+makeBox(enemy, 0.4, 1.0, 0.42, black, -0.27, 0.5, 0);
+makeBox(enemy, 0.4, 1.0, 0.42, black, 0.27, 0.5, 0);
+
+enemy.position.set(0, 0, -35);
+
+/* MOVEMENT */
+
+const keys = {
+    up: false,
+    down: false,
+    left: false,
+    right: false
+};
+
+const speed = 0.12;
+const enemySpeed = 0.025;
+
+function setKey(key, value) {
+    keys[key] = value;
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') setKey('up', true);
+    if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') setKey('down', true);
+    if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') setKey('left', true);
+    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') setKey('right', true);
+});
+
+document.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') setKey('up', false);
+    if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') setKey('down', false);
+    if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') setKey('left', false);
+    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') setKey('right', false);
+});
+
+/* ON-SCREEN ARROWS */
+
+function connectButton(id, direction) {
+    const button = document.getElementById(id);
+
+    button.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        setKey(direction, true);
+        button.setPointerCapture(e.pointerId);
+    });
+
+    button.addEventListener('pointerup', () => setKey(direction, false));
+    button.addEventListener('pointercancel', () => setKey(direction, false));
+    button.addEventListener('lostpointercapture', () => setKey(direction, false));
+}
+
+connectButton('up', 'up');
+connectButton('down', 'down');
+connectButton('left', 'left');
+connectButton('right', 'right');
+
+/* CAMERA */
+
+camera.position.set(0, 5.5, 10.5);
+camera.lookAt(player.position);
+
+const cameraOffset = new THREE.Vector3(0, 5.5, 10.5);
+const cameraTarget = new THREE.Vector3();
+
+/* ANIMATION */
+
+const clock = new THREE.Clock();
+let walkTime = 0;
+let refreshing = false;
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    const delta = Math.min(clock.getDelta(), 0.05);
+
+    let moving = false;
+
+    if (keys.up) {
+        player.position.z -= speed;
+        moving = true;
+    }
+
+    if (keys.down) {
+        player.position.z += speed;
+        moving = true;
+    }
+
+    if (keys.left) {
+        player.position.x -= speed;
+        moving = true;
+    }
+
+    if (keys.right) {
+        player.position.x += speed;
+        moving = true;
+    }
+
+    /* KEEP PLAYER INSIDE MAP */
+
+    player.position.x = THREE.MathUtils.clamp(player.position.x, -95, 95);
+    player.position.z = THREE.MathUtils.clamp(player.position.z, -95, 95);
+
+    /* PLAYER WALK ANIMATION */
+
+    if (moving) {
+        walkTime += delta * 9;
+        legLeft.rotation.x = Math.sin(walkTime) * 0.45;
+        legRight.rotation.x = -Math.sin(walkTime) * 0.45;
+        armLeft.rotation.x = -Math.sin(walkTime) * 0.35;
+        armRight.rotation.x = Math.sin(walkTime) * 0.35;
+    } else {
+        legLeft.rotation.x *= 0.85;
+        legRight.rotation.x *= 0.85;
+        armLeft.rotation.x *= 0.85;
+        armRight.rotation.x *= 0.85;
+    }
+
+    /* ENEMY FOLLOWS PLAYER */
+
+    const direction = new THREE.Vector3(
+        player.position.x - enemy.position.x,
+        0,
+        player.position.z - enemy.position.z
+    );
+
+    const distance = direction.length();
+
+    if (distance > 0.001) {
+        direction.normalize();
+
+        enemy.position.x += direction.x * enemySpeed;
+        enemy.position.z += direction.z * enemySpeed;
+
+        enemy.rotation.y = Math.atan2(direction.x, direction.z);
+    }
+
+    /* TOUCH = REFRESH */
+
+    if (distance < 1.25 && !refreshing) {
+        refreshing = true;
+        window.location.reload();
+        return;
+    }
+
+    /* SMOOTH CAMERA FOLLOW */
+
+    cameraTarget.copy(player.position);
+    cameraTarget.y = 0;
+
+    const desiredCameraPosition = cameraTarget.clone().add(cameraOffset);
+
+    camera.position.lerp(desiredCameraPosition, 1 - Math.exp(-5 * delta));
+
+    const lookTarget = player.position.clone();
+    lookTarget.y = 1.5;
+    camera.lookAt(lookTarget);
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+/* RESIZE */
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
