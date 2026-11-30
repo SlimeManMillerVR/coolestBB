@@ -14,13 +14,76 @@
 body {
     margin: 0;
     overflow: hidden;
-    background: #000;
+    background: black;
     font-family: Arial, Helvetica, sans-serif;
 }
 
 canvas {
     display: block;
 }
+
+/* GENERATOR */
+
+.generator {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    padding: 12px 25px;
+    border: 2px solid white;
+    border-radius: 8px;
+    background: black;
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.generator:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* PROGRESS BAR */
+
+.progress-container {
+    display: none;
+    position: fixed;
+    top: 75px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(400px, 80vw);
+    z-index: 20;
+    color: white;
+    text-align: center;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.progress-background {
+    width: 100%;
+    height: 17px;
+    border: 2px solid white;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #222;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #36d64b;
+    border-radius: 20px;
+}
+
+/* ARROW CONTROLS */
 
 .controls {
     position: fixed;
@@ -83,6 +146,19 @@ canvas {
 
 <body>
 
+<button class="generator" id="generator">GENERATOR</button>
+
+<div class="progress-container" id="progressContainer">
+    <div class="progress-info">
+        <span>GENERATING...</span>
+        <span id="percentage">0%</span>
+    </div>
+
+    <div class="progress-background">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
+
 <div class="controls">
     <button class="arrow" id="up">▲</button>
     <button class="arrow" id="left">◀</button>
@@ -92,6 +168,37 @@ canvas {
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+/* GENERATOR SYSTEM */
+
+const generatorButton = document.getElementById('generator');
+const progressContainer = document.getElementById('progressContainer');
+const progressFill = document.getElementById('progressFill');
+const percentage = document.getElementById('percentage');
+
+let generating = false;
+
+generatorButton.addEventListener('click', () => {
+    if (generating) return;
+
+    generating = true;
+    generatorButton.disabled = true;
+    progressContainer.style.display = 'block';
+
+    let progress = 0;
+
+    const generatorInterval = setInterval(() => {
+        progress += 1;
+
+        progressFill.style.width = progress + '%';
+        percentage.textContent = progress + '%';
+
+        if (progress >= 100) {
+            clearInterval(generatorInterval);
+            window.location.reload();
+        }
+    }, 50);
+});
 
 /* SCENE */
 
@@ -130,7 +237,7 @@ grass.rotation.x = -Math.PI / 2;
 grass.position.y = -0.05;
 scene.add(grass);
 
-/* RANDOM GRASS DETAILS */
+/* GRASS DETAILS */
 
 for (let i = 0; i < 500; i++) {
     const detail = new THREE.Mesh(
@@ -147,12 +254,7 @@ for (let i = 0; i < 500; i++) {
     scene.add(detail);
 }
 
-/* PLAYER */
-
-const player = new THREE.Group();
-scene.add(player);
-
-const grey = new THREE.MeshStandardMaterial({ color: 0x999999 });
+/* CHARACTER FUNCTION */
 
 function makeBox(parent, w, h, d, material, x, y, z) {
     const mesh = new THREE.Mesh(
@@ -164,6 +266,13 @@ function makeBox(parent, w, h, d, material, x, y, z) {
     parent.add(mesh);
     return mesh;
 }
+
+/* PLAYER */
+
+const player = new THREE.Group();
+scene.add(player);
+
+const grey = new THREE.MeshStandardMaterial({ color: 0x999999 });
 
 makeBox(player, 1.05, 1.25, 0.52, grey, 0, 1.65, 0);
 makeBox(player, 0.55, 0.55, 0.55, grey, 0, 2.55, 0);
@@ -286,12 +395,10 @@ function animate() {
         moving = true;
     }
 
-    /* KEEP PLAYER INSIDE MAP */
-
     player.position.x = THREE.MathUtils.clamp(player.position.x, -95, 95);
     player.position.z = THREE.MathUtils.clamp(player.position.z, -95, 95);
 
-    /* PLAYER WALK ANIMATION */
+    /* WALK ANIMATION */
 
     if (moving) {
         walkTime += delta * 9;
@@ -333,7 +440,7 @@ function animate() {
         return;
     }
 
-    /* SMOOTH CAMERA FOLLOW */
+    /* CAMERA FOLLOW */
 
     cameraTarget.copy(player.position);
     cameraTarget.y = 0;
