@@ -22,35 +22,42 @@ canvas {
     display: block;
 }
 
-/* GENERATOR */
+/* GENERATOR INTERACTION */
 
-.generator {
+#generatorButton {
+    display: none;
     position: fixed;
-    top: 20px;
     left: 50%;
+    bottom: 125px;
     transform: translateX(-50%);
     z-index: 20;
-    padding: 12px 25px;
-    border: 2px solid white;
-    border-radius: 8px;
-    background: black;
-    color: white;
-    font-weight: bold;
+    padding: 15px 28px;
+    background: #e5e5e5;
+    color: black;
+    border: 3px solid #555;
+    border-radius: 7px;
     font-size: 15px;
+    font-weight: 900;
     cursor: pointer;
+    white-space: nowrap;
 }
 
-.generator:disabled {
-    opacity: 0.5;
+#generatorButton:active {
+    background: white;
+    transform: translateX(-50%) scale(0.96);
+}
+
+#generatorButton:disabled {
+    opacity: 0.6;
     cursor: default;
 }
 
 /* PROGRESS BAR */
 
-.progress-container {
+#progressContainer {
     display: none;
     position: fixed;
-    top: 75px;
+    top: 22px;
     left: 50%;
     transform: translateX(-50%);
     width: min(400px, 80vw);
@@ -69,18 +76,19 @@ canvas {
 
 .progress-background {
     width: 100%;
-    height: 17px;
+    height: 18px;
     border: 2px solid white;
     border-radius: 20px;
     overflow: hidden;
     background: #222;
 }
 
-.progress-fill {
+#progressFill {
     width: 0%;
     height: 100%;
     background: #36d64b;
     border-radius: 20px;
+    transition: width 0.08s linear;
 }
 
 /* ARROW CONTROLS */
@@ -140,22 +148,26 @@ canvas {
         transform: scale(0.9);
         transform-origin: bottom right;
     }
+
+    #generatorButton {
+        bottom: 145px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<button class="generator" id="generator">GENERATOR</button>
+<button id="generatorButton">START GENERATOR</button>
 
-<div class="progress-container" id="progressContainer">
+<div id="progressContainer">
     <div class="progress-info">
-        <span>GENERATING...</span>
+        <span>RESTARTING POWER...</span>
         <span id="percentage">0%</span>
     </div>
 
     <div class="progress-background">
-        <div class="progress-fill" id="progressFill"></div>
+        <div id="progressFill"></div>
     </div>
 </div>
 
@@ -168,37 +180,6 @@ canvas {
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-/* GENERATOR SYSTEM */
-
-const generatorButton = document.getElementById('generator');
-const progressContainer = document.getElementById('progressContainer');
-const progressFill = document.getElementById('progressFill');
-const percentage = document.getElementById('percentage');
-
-let generating = false;
-
-generatorButton.addEventListener('click', () => {
-    if (generating) return;
-
-    generating = true;
-    generatorButton.disabled = true;
-    progressContainer.style.display = 'block';
-
-    let progress = 0;
-
-    const generatorInterval = setInterval(() => {
-        progress += 1;
-
-        progressFill.style.width = progress + '%';
-        percentage.textContent = progress + '%';
-
-        if (progress >= 100) {
-            clearInterval(generatorInterval);
-            window.location.reload();
-        }
-    }, 50);
-});
 
 /* SCENE */
 
@@ -239,10 +220,14 @@ scene.add(grass);
 
 /* GRASS DETAILS */
 
+const grassMaterial = new THREE.MeshStandardMaterial({
+    color: 0x2f7929
+});
+
 for (let i = 0; i < 500; i++) {
     const detail = new THREE.Mesh(
         new THREE.BoxGeometry(0.12, 0.08, 0.12),
-        new THREE.MeshStandardMaterial({ color: 0x2f7929 })
+        grassMaterial
     );
 
     detail.position.set(
@@ -254,7 +239,7 @@ for (let i = 0; i < 500; i++) {
     scene.add(detail);
 }
 
-/* CHARACTER FUNCTION */
+/* BOX FUNCTION */
 
 function makeBox(parent, w, h, d, material, x, y, z) {
     const mesh = new THREE.Mesh(
@@ -272,7 +257,9 @@ function makeBox(parent, w, h, d, material, x, y, z) {
 const player = new THREE.Group();
 scene.add(player);
 
-const grey = new THREE.MeshStandardMaterial({ color: 0x999999 });
+const grey = new THREE.MeshStandardMaterial({
+    color: 0x999999
+});
 
 makeBox(player, 1.05, 1.25, 0.52, grey, 0, 1.65, 0);
 makeBox(player, 0.55, 0.55, 0.55, grey, 0, 2.55, 0);
@@ -290,7 +277,9 @@ player.position.set(0, 0, 0);
 const enemy = new THREE.Group();
 scene.add(enemy);
 
-const black = new THREE.MeshStandardMaterial({ color: 0x050505 });
+const black = new THREE.MeshStandardMaterial({
+    color: 0x050505
+});
 
 makeBox(enemy, 1.05, 1.25, 0.52, black, 0, 1.65, 0);
 makeBox(enemy, 0.55, 0.55, 0.55, black, 0, 2.55, 0);
@@ -302,6 +291,113 @@ makeBox(enemy, 0.4, 1.0, 0.42, black, -0.27, 0.5, 0);
 makeBox(enemy, 0.4, 1.0, 0.42, black, 0.27, 0.5, 0);
 
 enemy.position.set(0, 0, -35);
+
+/* GENERATOR MACHINE */
+
+const generator = new THREE.Group();
+scene.add(generator);
+
+/* Main body */
+
+const generatorBody = new THREE.MeshStandardMaterial({
+    color: 0x777777,
+    metalness: 0.65,
+    roughness: 0.4
+});
+
+const darkMetal = new THREE.MeshStandardMaterial({
+    color: 0x252525,
+    metalness: 0.7,
+    roughness: 0.35
+});
+
+const yellow = new THREE.MeshStandardMaterial({
+    color: 0xffcc00,
+    metalness: 0.3
+});
+
+const greenLight = new THREE.MeshStandardMaterial({
+    color: 0x333333,
+    emissive: 0x00ff22,
+    emissiveIntensity: 0
+});
+
+makeBox(generator, 3.2, 2.1, 2.1, generatorBody, 0, 1.1, 0);
+
+/* Top part */
+
+makeBox(generator, 1.4, 0.45, 1.5, darkMetal, 0, 2.35, 0);
+
+/* Front panel */
+
+makeBox(generator, 1.3, 0.75, 0.12, darkMetal, 0, 1.45, 1.1);
+
+/* Yellow warning stripes */
+
+makeBox(generator, 0.12, 0.65, 0.08, yellow, -0.42, 1.45, 1.18);
+makeBox(generator, 0.12, 0.65, 0.08, yellow, 0.42, 1.45, 1.18);
+
+/* Green power light */
+
+const powerLight = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 16, 16),
+    greenLight
+);
+
+powerLight.position.set(0, 1.5, 1.3);
+generator.add(powerLight);
+
+/* Generator legs */
+
+for (const x of [-1.15, 1.15]) {
+    for (const z of [-0.7, 0.7]) {
+        makeBox(generator, 0.35, 0.3, 0.35, darkMetal, x, 0.15, z);
+    }
+}
+
+/* Side pipes */
+
+makeBox(generator, 0.3, 0.3, 0.8, darkMetal, 1.7, 1.8, 0);
+makeBox(generator, 0.3, 0.3, 0.8, darkMetal, -1.7, 1.8, 0);
+
+/* Generator location */
+
+generator.position.set(12, 0, -8);
+
+/* GENERATOR PROGRESS SYSTEM */
+
+const generatorButton = document.getElementById('generatorButton');
+const progressContainer = document.getElementById('progressContainer');
+const progressFill = document.getElementById('progressFill');
+const percentage = document.getElementById('percentage');
+
+let generating = false;
+let generatorProgress = 0;
+
+generatorButton.addEventListener('click', () => {
+    if (generating) return;
+
+    generating = true;
+    generatorButton.disabled = true;
+    generatorButton.textContent = 'GENERATOR STARTED';
+
+    progressContainer.style.display = 'block';
+
+    const interval = setInterval(() => {
+        generatorProgress++;
+
+        progressFill.style.width = generatorProgress + '%';
+        percentage.textContent = generatorProgress + '%';
+
+        if (generatorProgress >= 100) {
+            clearInterval(interval);
+
+            powerLight.material.emissiveIntensity = 3;
+
+            window.location.reload();
+        }
+    }, 100);
+});
 
 /* MOVEMENT */
 
@@ -320,17 +416,36 @@ function setKey(key, value) {
 }
 
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') setKey('up', true);
-    if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') setKey('down', true);
-    if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') setKey('left', true);
-    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') setKey('right', true);
+    const key = e.key.toLowerCase();
+
+    if (key === 'arrowup' || key === 'w') {
+        setKey('up', true);
+        e.preventDefault();
+    }
+
+    if (key === 'arrowdown' || key === 's') {
+        setKey('down', true);
+        e.preventDefault();
+    }
+
+    if (key === 'arrowleft' || key === 'a') {
+        setKey('left', true);
+        e.preventDefault();
+    }
+
+    if (key === 'arrowright' || key === 'd') {
+        setKey('right', true);
+        e.preventDefault();
+    }
 });
 
 document.addEventListener('keyup', (e) => {
-    if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') setKey('up', false);
-    if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') setKey('down', false);
-    if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') setKey('left', false);
-    if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') setKey('right', false);
+    const key = e.key.toLowerCase();
+
+    if (key === 'arrowup' || key === 'w') setKey('up', false);
+    if (key === 'arrowdown' || key === 's') setKey('down', false);
+    if (key === 'arrowleft' || key === 'a') setKey('left', false);
+    if (key === 'arrowright' || key === 'd') setKey('right', false);
 });
 
 /* ON-SCREEN ARROWS */
@@ -344,9 +459,17 @@ function connectButton(id, direction) {
         button.setPointerCapture(e.pointerId);
     });
 
-    button.addEventListener('pointerup', () => setKey(direction, false));
-    button.addEventListener('pointercancel', () => setKey(direction, false));
-    button.addEventListener('lostpointercapture', () => setKey(direction, false));
+    button.addEventListener('pointerup', () => {
+        setKey(direction, false);
+    });
+
+    button.addEventListener('pointercancel', () => {
+        setKey(direction, false);
+    });
+
+    button.addEventListener('lostpointercapture', () => {
+        setKey(direction, false);
+    });
 }
 
 connectButton('up', 'up');
@@ -356,15 +479,16 @@ connectButton('right', 'right');
 
 /* CAMERA */
 
-camera.position.set(0, 5.5, 10.5);
-camera.lookAt(player.position);
-
 const cameraOffset = new THREE.Vector3(0, 5.5, 10.5);
 const cameraTarget = new THREE.Vector3();
+
+camera.position.set(0, 5.5, 10.5);
+camera.lookAt(player.position);
 
 /* ANIMATION */
 
 const clock = new THREE.Clock();
+
 let walkTime = 0;
 let refreshing = false;
 
@@ -374,6 +498,8 @@ function animate() {
     const delta = Math.min(clock.getDelta(), 0.05);
 
     let moving = false;
+
+    /* PLAYER MOVEMENT */
 
     if (keys.up) {
         player.position.z -= speed;
@@ -395,20 +521,28 @@ function animate() {
         moving = true;
     }
 
-    player.position.x = THREE.MathUtils.clamp(player.position.x, -95, 95);
-    player.position.z = THREE.MathUtils.clamp(player.position.z, -95, 95);
+    player.position.x = THREE.MathUtils.clamp(
+        player.position.x, -95, 95
+    );
+
+    player.position.z = THREE.MathUtils.clamp(
+        player.position.z, -95, 95
+    );
 
     /* WALK ANIMATION */
 
     if (moving) {
         walkTime += delta * 9;
+
         legLeft.rotation.x = Math.sin(walkTime) * 0.45;
         legRight.rotation.x = -Math.sin(walkTime) * 0.45;
+
         armLeft.rotation.x = -Math.sin(walkTime) * 0.35;
         armRight.rotation.x = Math.sin(walkTime) * 0.35;
     } else {
         legLeft.rotation.x *= 0.85;
         legRight.rotation.x *= 0.85;
+
         armLeft.rotation.x *= 0.85;
         armRight.rotation.x *= 0.85;
     }
@@ -432,12 +566,34 @@ function animate() {
         enemy.rotation.y = Math.atan2(direction.x, direction.z);
     }
 
-    /* TOUCH = REFRESH */
+    /* ENEMY TOUCH = REFRESH */
 
     if (distance < 1.25 && !refreshing) {
         refreshing = true;
         window.location.reload();
         return;
+    }
+
+    /* GENERATOR DISTANCE */
+
+    const generatorDistance = Math.hypot(
+        player.position.x - generator.position.x,
+        player.position.z - generator.position.z
+    );
+
+    if (generatorDistance < 5 && !generating) {
+        generatorButton.style.display = 'block';
+    } else {
+        if (!generating) {
+            generatorButton.style.display = 'none';
+        }
+    }
+
+    /* GENERATOR LIGHT */
+
+    if (generating) {
+        powerLight.material.emissiveIntensity =
+            1.5 + Math.sin(performance.now() * 0.01) * 1;
     }
 
     /* CAMERA FOLLOW */
@@ -447,10 +603,14 @@ function animate() {
 
     const desiredCameraPosition = cameraTarget.clone().add(cameraOffset);
 
-    camera.position.lerp(desiredCameraPosition, 1 - Math.exp(-5 * delta));
+    camera.position.lerp(
+        desiredCameraPosition,
+        1 - Math.exp(-5 * delta)
+    );
 
     const lookTarget = player.position.clone();
     lookTarget.y = 1.5;
+
     camera.lookAt(lookTarget);
 
     renderer.render(scene, camera);
