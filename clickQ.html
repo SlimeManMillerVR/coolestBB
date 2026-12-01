@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,7 +22,7 @@ canvas {
     display: block;
 }
 
-/* INTERACTION BUTTON */
+/* GENERATOR BUTTON */
 
 #generatorButton {
     display: none;
@@ -178,18 +179,23 @@ canvas {
 #shopScreen {
     position: fixed;
     inset: 0;
-    top: -100%;
     z-index: 1000;
     background: #000;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: top 1.25s cubic-bezier(0.7, 0, 0.3, 1);
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition:
+        transform 1.25s cubic-bezier(0.7, 0, 0.3, 1),
+        visibility 0s linear 1.25s;
     pointer-events: none;
 }
 
 #shopScreen.active {
-    top: 0;
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 1.25s cubic-bezier(0.7, 0, 0.3, 1);
     pointer-events: auto;
 }
 
@@ -226,7 +232,6 @@ canvas {
 #backButton:active {
     transform: scale(0.96);
 }
-
 </style>
 </head>
 
@@ -247,12 +252,16 @@ canvas {
 
 <div id="statusMessage"></div>
 
+<!-- SHOP SCREEN -->
+
 <div id="shopScreen">
     <div id="shopContent">
         <h1>SHOP COMING SOON</h1>
         <button id="backButton">BACK</button>
     </div>
 </div>
+
+<!-- MOVEMENT CONTROLS -->
 
 <div class="controls">
     <button class="arrow" id="up">▲</button>
@@ -451,7 +460,7 @@ const elevatorYellow = new THREE.MeshStandardMaterial({
     metalness: 0.35
 });
 
-/* Main metal platform */
+/* MAIN METAL PLATFORM */
 
 makeBox(
     elevator,
@@ -464,7 +473,7 @@ makeBox(
     0
 );
 
-/* Metal top surface */
+/* METAL TOP SURFACE */
 
 makeBox(
     elevator,
@@ -477,7 +486,7 @@ makeBox(
     0
 );
 
-/* Floor metal panels */
+/* FLOOR METAL PANELS */
 
 for (let i = -3; i <= 3; i++) {
     makeBox(
@@ -492,14 +501,14 @@ for (let i = -3; i <= 3; i++) {
     );
 }
 
-/* Yellow safety borders */
+/* YELLOW SAFETY BORDERS */
 
 makeBox(elevator, 7.5, 0.08, 0.18, elevatorYellow, 0, 0.4, -3.7);
 makeBox(elevator, 7.5, 0.08, 0.18, elevatorYellow, 0, 0.4, 3.7);
 makeBox(elevator, 0.18, 0.08, 7.5, elevatorYellow, -3.7, 0.4, 0);
 makeBox(elevator, 0.18, 0.08, 7.5, elevatorYellow, 3.7, 0.4, 0);
 
-/* Elevator corner supports */
+/* ELEVATOR CORNER SUPPORTS */
 
 for (const x of [-3.6, 3.6]) {
     for (const z of [-3.6, 3.6]) {
@@ -555,7 +564,7 @@ const elevatorSign = new THREE.Mesh(
 elevatorSign.position.set(0, 2.9, 3.85);
 elevator.add(elevatorSign);
 
-/* Elevator location */
+/* ELEVATOR LOCATION */
 
 elevator.position.set(12, 0, -25);
 
@@ -571,6 +580,9 @@ let generating = false;
 let generatorProgress = 0;
 let electricityOn = false;
 let shopTransitioning = false;
+let refreshing = false;
+
+/* SHOP SCREEN */
 
 const shopScreen = document.getElementById('shopScreen');
 const shopContent = document.getElementById('shopContent');
@@ -597,9 +609,13 @@ function enterShopScreen() {
     }, 1300);
 }
 
+/* BACK BUTTON RESTARTS THE GAME */
+
 backButton.addEventListener('click', () => {
     window.location.reload();
 });
+
+/* GENERATOR BUTTON */
 
 generatorButton.addEventListener('click', () => {
     if (generating || electricityOn) return;
@@ -655,6 +671,8 @@ const enemySpeed = 0.025;
 function setKey(key, value) {
     keys[key] = value;
 }
+
+/* KEYBOARD CONTROLS */
 
 document.addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
@@ -731,10 +749,14 @@ camera.lookAt(player.position);
 const clock = new THREE.Clock();
 
 let walkTime = 0;
-let refreshing = false;
 
 function animate() {
     requestAnimationFrame(animate);
+
+    if (shopTransitioning) {
+        renderer.render(scene, camera);
+        return;
+    }
 
     const delta = Math.min(clock.getDelta(), 0.05);
 
