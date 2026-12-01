@@ -22,7 +22,7 @@ canvas {
     display: block;
 }
 
-/* GENERATOR INTERACTION */
+/* INTERACTION BUTTON */
 
 #generatorButton {
     display: none;
@@ -89,6 +89,26 @@ canvas {
     background: #36d64b;
     border-radius: 20px;
     transition: width 0.08s linear;
+}
+
+/* STATUS MESSAGE */
+
+#statusMessage {
+    display: none;
+    position: fixed;
+    left: 50%;
+    top: 100px;
+    transform: translateX(-50%);
+    z-index: 20;
+    padding: 12px 20px;
+    background: rgba(0,0,0,0.85);
+    border: 2px solid white;
+    border-radius: 7px;
+    color: white;
+    font-size: 16px;
+    font-weight: 900;
+    text-align: center;
+    white-space: nowrap;
 }
 
 /* ARROW CONTROLS */
@@ -162,7 +182,7 @@ canvas {
 
 <div id="progressContainer">
     <div class="progress-info">
-        <span>RESTARTING POWER...</span>
+        <span>RESTORING POWER...</span>
         <span id="percentage">0%</span>
     </div>
 
@@ -170,6 +190,8 @@ canvas {
         <div id="progressFill"></div>
     </div>
 </div>
+
+<div id="statusMessage"></div>
 
 <div class="controls">
     <button class="arrow" id="up">▲</button>
@@ -292,12 +314,10 @@ makeBox(enemy, 0.4, 1.0, 0.42, black, 0.27, 0.5, 0);
 
 enemy.position.set(0, 0, -35);
 
-/* GENERATOR MACHINE */
+/* GENERATOR */
 
 const generator = new THREE.Group();
 scene.add(generator);
-
-/* Main body */
 
 const generatorBody = new THREE.MeshStandardMaterial({
     color: 0x777777,
@@ -323,21 +343,11 @@ const greenLight = new THREE.MeshStandardMaterial({
 });
 
 makeBox(generator, 3.2, 2.1, 2.1, generatorBody, 0, 1.1, 0);
-
-/* Top part */
-
 makeBox(generator, 1.4, 0.45, 1.5, darkMetal, 0, 2.35, 0);
-
-/* Front panel */
-
 makeBox(generator, 1.3, 0.75, 0.12, darkMetal, 0, 1.45, 1.1);
-
-/* Yellow warning stripes */
 
 makeBox(generator, 0.12, 0.65, 0.08, yellow, -0.42, 1.45, 1.18);
 makeBox(generator, 0.12, 0.65, 0.08, yellow, 0.42, 1.45, 1.18);
-
-/* Green power light */
 
 const powerLight = new THREE.Mesh(
     new THREE.SphereGeometry(0.16, 16, 16),
@@ -347,22 +357,146 @@ const powerLight = new THREE.Mesh(
 powerLight.position.set(0, 1.5, 1.3);
 generator.add(powerLight);
 
-/* Generator legs */
-
 for (const x of [-1.15, 1.15]) {
     for (const z of [-0.7, 0.7]) {
         makeBox(generator, 0.35, 0.3, 0.35, darkMetal, x, 0.15, z);
     }
 }
 
-/* Side pipes */
-
 makeBox(generator, 0.3, 0.3, 0.8, darkMetal, 1.7, 1.8, 0);
 makeBox(generator, 0.3, 0.3, 0.8, darkMetal, -1.7, 1.8, 0);
 
-/* Generator location */
-
 generator.position.set(12, 0, -8);
+
+/* ELEVATOR */
+
+const elevator = new THREE.Group();
+scene.add(elevator);
+
+const metalFloor = new THREE.MeshStandardMaterial({
+    color: 0x777f86,
+    metalness: 0.85,
+    roughness: 0.3
+});
+
+const metalDark = new THREE.MeshStandardMaterial({
+    color: 0x343b42,
+    metalness: 0.8,
+    roughness: 0.35
+});
+
+const elevatorYellow = new THREE.MeshStandardMaterial({
+    color: 0xffc400,
+    metalness: 0.35
+});
+
+/* Main metal platform */
+
+makeBox(
+    elevator,
+    8,
+    0.35,
+    8,
+    metalDark,
+    0,
+    0.05,
+    0
+);
+
+/* Metal top surface */
+
+makeBox(
+    elevator,
+    7.7,
+    0.12,
+    7.7,
+    metalFloor,
+    0,
+    0.28,
+    0
+);
+
+/* Floor metal panels */
+
+for (let i = -3; i <= 3; i++) {
+    makeBox(
+        elevator,
+        0.045,
+        0.015,
+        7.5,
+        metalDark,
+        i,
+        0.35,
+        0
+    );
+}
+
+/* Yellow safety borders */
+
+makeBox(elevator, 7.5, 0.08, 0.18, elevatorYellow, 0, 0.4, -3.7);
+makeBox(elevator, 7.5, 0.08, 0.18, elevatorYellow, 0, 0.4, 3.7);
+makeBox(elevator, 0.18, 0.08, 7.5, elevatorYellow, -3.7, 0.4, 0);
+makeBox(elevator, 0.18, 0.08, 7.5, elevatorYellow, 3.7, 0.4, 0);
+
+/* Elevator corner supports */
+
+for (const x of [-3.6, 3.6]) {
+    for (const z of [-3.6, 3.6]) {
+        makeBox(
+            elevator,
+            0.25,
+            2.5,
+            0.25,
+            metalDark,
+            x,
+            1.5,
+            z
+        );
+    }
+}
+
+/* ELEVATOR SIGN */
+
+function createTextTexture(text) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#171b20';
+    ctx.fillRect(0, 0, 512, 128);
+
+    ctx.strokeStyle = '#d6d6d6';
+    ctx.lineWidth = 7;
+    ctx.strokeRect(5, 5, 502, 118);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 64px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 65);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    return texture;
+}
+
+const elevatorSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(5, 1.25),
+    new THREE.MeshBasicMaterial({
+        map: createTextTexture('ELEVATOR'),
+        side: THREE.DoubleSide
+    })
+);
+
+elevatorSign.position.set(0, 2.9, 3.85);
+elevator.add(elevatorSign);
+
+/* Elevator location */
+
+elevator.position.set(12, 0, -25);
 
 /* GENERATOR PROGRESS SYSTEM */
 
@@ -370,16 +504,18 @@ const generatorButton = document.getElementById('generatorButton');
 const progressContainer = document.getElementById('progressContainer');
 const progressFill = document.getElementById('progressFill');
 const percentage = document.getElementById('percentage');
+const statusMessage = document.getElementById('statusMessage');
 
 let generating = false;
 let generatorProgress = 0;
+let electricityOn = false;
 
 generatorButton.addEventListener('click', () => {
-    if (generating) return;
+    if (generating || electricityOn) return;
 
     generating = true;
     generatorButton.disabled = true;
-    generatorButton.textContent = 'GENERATOR STARTED';
+    generatorButton.textContent = 'GENERATOR RUNNING';
 
     progressContainer.style.display = 'block';
 
@@ -392,9 +528,23 @@ generatorButton.addEventListener('click', () => {
         if (generatorProgress >= 100) {
             clearInterval(interval);
 
+            electricityOn = true;
+            generating = false;
+
+            generatorButton.textContent = 'GENERATOR COMPLETED';
+            generatorButton.style.display = 'none';
+
             powerLight.material.emissiveIntensity = 3;
 
-            window.location.reload();
+            progressContainer.querySelector('.progress-info span:first-child').textContent =
+                'POWER RESTORED';
+
+            statusMessage.textContent = 'ELECTRICITY ON';
+            statusMessage.style.display = 'block';
+
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 2500);
         }
     }, 100);
 });
@@ -581,19 +731,40 @@ function animate() {
         player.position.z - generator.position.z
     );
 
-    if (generatorDistance < 5 && !generating) {
+    if (generatorDistance < 5 && !electricityOn) {
         generatorButton.style.display = 'block';
     } else {
-        if (!generating) {
-            generatorButton.style.display = 'none';
+        generatorButton.style.display = 'none';
+    }
+
+    /* ELEVATOR DISTANCE */
+
+    const elevatorDistance = Math.hypot(
+        player.position.x - elevator.position.x,
+        player.position.z - elevator.position.z
+    );
+
+    if (elevatorDistance < 5) {
+        if (electricityOn) {
+            statusMessage.textContent = 'ELEVATOR ACTIVATED';
+            statusMessage.style.display = 'block';
+
+            refreshing = true;
+            window.location.reload();
+            return;
+        } else {
+            statusMessage.textContent = 'ELECTRICITY OFF';
+            statusMessage.style.display = 'block';
         }
+    } else {
+        statusMessage.style.display = 'none';
     }
 
     /* GENERATOR LIGHT */
 
     if (generating) {
         powerLight.material.emissiveIntensity =
-            1.5 + Math.sin(performance.now() * 0.01) * 1;
+            1.5 + Math.sin(performance.now() * 0.01);
     }
 
     /* CAMERA FOLLOW */
