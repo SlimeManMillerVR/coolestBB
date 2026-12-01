@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -173,6 +172,61 @@ canvas {
         bottom: 145px;
     }
 }
+
+/* SHOP SCREEN TRANSITION */
+
+#shopScreen {
+    position: fixed;
+    inset: 0;
+    top: -100%;
+    z-index: 1000;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: top 1.25s cubic-bezier(0.7, 0, 0.3, 1);
+    pointer-events: none;
+}
+
+#shopScreen.active {
+    top: 0;
+    pointer-events: auto;
+}
+
+#shopContent {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    width: 100%;
+    padding: 24px;
+    text-align: center;
+    color: white;
+}
+
+#shopContent h1 {
+    margin: 0;
+    font-size: clamp(30px, 7vw, 64px);
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+#backButton {
+    padding: 14px 42px;
+    border: 2px solid white;
+    border-radius: 6px;
+    background: white;
+    color: black;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+#backButton:active {
+    transform: scale(0.96);
+}
+
 </style>
 </head>
 
@@ -192,6 +246,13 @@ canvas {
 </div>
 
 <div id="statusMessage"></div>
+
+<div id="shopScreen">
+    <div id="shopContent">
+        <h1>SHOP COMING SOON</h1>
+        <button id="backButton">BACK</button>
+    </div>
+</div>
 
 <div class="controls">
     <button class="arrow" id="up">▲</button>
@@ -509,6 +570,36 @@ const statusMessage = document.getElementById('statusMessage');
 let generating = false;
 let generatorProgress = 0;
 let electricityOn = false;
+let shopTransitioning = false;
+
+const shopScreen = document.getElementById('shopScreen');
+const shopContent = document.getElementById('shopContent');
+const backButton = document.getElementById('backButton');
+
+function enterShopScreen() {
+    if (shopTransitioning) return;
+
+    shopTransitioning = true;
+    refreshing = true;
+
+    keys.up = false;
+    keys.down = false;
+    keys.left = false;
+    keys.right = false;
+
+    generatorButton.style.display = 'none';
+    statusMessage.style.display = 'none';
+
+    shopScreen.classList.add('active');
+
+    setTimeout(() => {
+        shopContent.style.display = 'flex';
+    }, 1300);
+}
+
+backButton.addEventListener('click', () => {
+    window.location.reload();
+});
 
 generatorButton.addEventListener('click', () => {
     if (generating || electricityOn) return;
@@ -746,11 +837,7 @@ function animate() {
 
     if (elevatorDistance < 5) {
         if (electricityOn) {
-            statusMessage.textContent = 'ELEVATOR ACTIVATED';
-            statusMessage.style.display = 'block';
-
-            refreshing = true;
-            window.location.reload();
+            enterShopScreen();
             return;
         } else {
             statusMessage.textContent = 'ELECTRICITY OFF';
